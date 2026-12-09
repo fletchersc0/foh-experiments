@@ -1,0 +1,37 @@
+{
+  "study_id": "feedback_overhypothesis",
+  "buildVersion": "pages-2026-12-09.8",
+  "experimentID": "",
+  "linkageExperimentID": "",
+  "conditionCount": 512,
+  "cohorts": {
+    "pilot": {
+      "open": false,
+      "copy_version": "pages-2026-12-09.8-pilot",
+      "conditionOffset": 0,
+      "advertised_duration_minutes": null,
+      "advertised_payment": null,
+      "payment_currency": "GBP",
+      "compensation_procedure": "",
+      "completion_redirect_url": "",
+      "screenout_route": "",
+      "technical_failure_route": "",
+      "withdrawal_route": ""
+    },
+    "main": {
+      "open": false,
+      "copy_version": "pages-2026-12-09.8-main",
+      "conditionOffset": 0,
+      "advertised_duration_minutes": null,
+      "advertised_payment": null,
+      "payment_currency": "GBP",
+      "compensation_procedure": "",
+      "completion_redirect_url": "",
+      "screenout_route": "",
+      "technical_failure_route": "",
+      "withdrawal_route": ""
+    }
+  },
+  "registryURL": "",
+  "repeatReturnURL": "https://app.prolific.com/submissions/"
+}

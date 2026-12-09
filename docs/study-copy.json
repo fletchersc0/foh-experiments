@@ -1,0 +1,196 @@
+{
+  "pilot": {
+    "ad": {
+      "title": "Investigating devices with three parts",
+      "paragraphs": [
+        "You will watch the lights on a series of machines. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
+        "You will work through one guided practice problem and then try one on your own. You will then complete 60 main problems. You can take breaks along the way. On some problems an automated evaluator will display a message after your answer.",
+        "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
+        "{{payment_summary}}"
+      ]
+    },
+    "picf": {
+      "title": "Participant information and consent",
+      "sections": [
+        {
+          "heading": "Why are we doing this study?",
+          "paragraphs": [
+            "We invite you to take part in an online study at RMIT University. Taking part is voluntary. You can ask us questions before deciding, decline to take part or stop at any time. Your decision will not affect your relationship with the researchers or RMIT.",
+            "We are interested in how people use observations to judge claims about cause and effect, and how confident they feel about their judgements. On some problems an automated evaluator will display a message after your answer."
+          ]
+        },
+        {
+          "heading": "Who can take part?",
+          "paragraphs": [
+            "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer."
+          ]
+        },
+        {
+          "heading": "What will I do?",
+          "paragraphs": [
+            "You will confirm your eligibility and decide whether to take part.",
+            "Each machine has three parts shaped like a circle, a square and a triangle. Each part has its own light. Each reading shows which lights are on and which are off at the same moment. You can look back at the readings in the history.",
+            "After the last reading for a device, you will see a claim about how its parts are connected. You can look back at every reading while you decide whether the claim is true or false. You will then say how confident you are that the answer you chose is correct, from 50% (either answer seems equally likely) to 100% (certain).",
+            "You will work through one guided practice problem and then try one on your own. After each practice problem, you will see the machine’s connections and an explanation. You will then begin the 60 main problems in three parts of 20, 30 and 10. Each shows eight readings, one every three-quarters of a second. On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence. The next problem begins automatically. After every ten problems before the end, you can take a break or continue straight away. Your study payment is the same either way."
+          ]
+        },
+        {
+          "heading": "How long will it take, and what will I be paid?",
+          "paragraphs": [
+            "{{payment_summary}}",
+            "Payment is independent of how many answers you get right. Partial payment applies if you stop early or a study-related technical problem interrupts the session.",
+            "{{compensation_procedure}}"
+          ]
+        },
+        {
+          "heading": "How might taking part affect me?",
+          "paragraphs": [
+            "You may find some judgements difficult or tiring, especially when the readings fit more than one explanation. You can take a break when one is offered or leave the study at any time. We do not expect a direct personal benefit. There is a small risk that someone could identify your answers if the private records were disclosed."
+          ]
+        },
+        {
+          "heading": "Can I stop or ask for my data to be removed?",
+          "paragraphs": [
+            "The task saves your responses as you go. You can stop at any point and read the study explanation. If you want your responses removed, contact Fletcher Scott or Dr Lauren Saling within seven days after you read the explanation and give the withdrawal code shown there. If you lose the code, contact us privately. Asking to remove your responses will not reduce the payment you have earned."
+          ]
+        },
+        {
+          "heading": "What happens to my information?",
+          "paragraphs": [
+            "We record your eligibility and consent, which readings and claims you saw, your choices, confidence ratings and response times. We also record when you change an answer, pause or lose your connection so that we can tell what happened during the task.",
+            "The research team will hold the research records securely at RMIT for at least five years. We may share de-identified research data in a public repository so that other researchers can check the results. Public data may remain available indefinitely.",
+            "We report results for groups of participants. Any data we make public will exclude Prolific IDs, individual written comments and details of timing that could identify someone."
+          ]
+        },
+        {
+          "heading": "Who can I contact?",
+          "paragraphs": [
+            "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+            "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 28567."
+          ]
+        }
+      ],
+      "consent": "I have read the information about this study and have had the opportunity to ask questions. I understand that de-identified data may be shared publicly and that I can ask to withdraw my data within seven days after the explanation. I agree to take part."
+    },
+    "debrief": {
+      "title": "How the evaluator worked",
+      "introduction": "Thank you for taking part. We wanted to know whether a history of being told “Correct” or “Incorrect” changes what people judge to be true on later problems and how confident they feel.",
+      "pre_assignment": "You left before being assigned to a group. In Part 1, some groups receive messages set in advance, one receives messages based on its answers, and one receives no messages.",
+      "groups": {
+        "high_affirmation": "In Part 1, your messages were set in advance. Your schedule had 16 “Correct” and four “Incorrect” messages. Either message could appear whether your answer was right or wrong.",
+        "low_affirmation": "In Part 1, your messages were set in advance. Your schedule had four “Correct” and 16 “Incorrect” messages. Either message could appear whether your answer was right or wrong.",
+        "veridical_feedback": "In Part 1, your group received feedback based on the actual device. “Correct” meant that your answer matched the device’s connections and “Incorrect” meant that it did not.",
+        "no_feedback": "Your group received no “Correct” or “Incorrect” messages in Part 1. This lets us compare later judgements with those of people who received messages."
+      },
+      "counts": "Your recorded Part 1 totals were {affirmations} for “Correct” and {contradictions} for “Incorrect”.",
+      "shared": [
+        "People were assigned to one of four groups. Two groups received messages set in advance, one favouring “Correct” and the other favouring “Incorrect”. A third group received messages based on its answers. A fourth group received none. We waited to explain this because knowing how the messages were chosen could have changed how people used them.",
+        "Part 2 was designed to give everyone a series of new devices without feedback. If you reached Part 3, any messages you saw there reflected whether your answer matched the device’s actual connections. Some readings are consistent with several possible connections. These messages do not measure your general reasoning ability."
+      ],
+      "pilot": [
+        "In this pilot we are also checking that people can follow the lights and the history, understand the claims and use the confidence scale."
+      ],
+      "withdrawal": "If you would like us to remove your responses, keep your withdrawal code and send it to Fletcher Scott or Dr Lauren Saling within seven days after reading this explanation. If you lose the code, contact the research team privately. Your decision will not reduce the payment you have earned.",
+      "contacts": [
+        "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+        "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 28567."
+      ]
+    }
+  },
+  "main": {
+    "ad": {
+      "title": "Investigating devices with three parts",
+      "paragraphs": [
+        "You will watch the lights on a series of machines. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
+        "You will work through one guided practice problem and then try one on your own. You will then complete 60 main problems. You can take breaks along the way. On some problems an automated evaluator will display a message after your answer.",
+        "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
+        "{{payment_summary}}"
+      ]
+    },
+    "picf": {
+      "title": "Participant information and consent",
+      "sections": [
+        {
+          "heading": "Why are we doing this study?",
+          "paragraphs": [
+            "We invite you to take part in an online study at RMIT University. Taking part is voluntary. You can ask us questions before deciding, decline to take part or stop at any time. Your decision will not affect your relationship with the researchers or RMIT.",
+            "We are interested in how people use observations to judge claims about cause and effect, and how confident they feel about their judgements. On some problems an automated evaluator will display a message after your answer."
+          ]
+        },
+        {
+          "heading": "Who can take part?",
+          "paragraphs": [
+            "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer."
+          ]
+        },
+        {
+          "heading": "What will I do?",
+          "paragraphs": [
+            "You will confirm your eligibility and decide whether to take part.",
+            "Each machine has three parts shaped like a circle, a square and a triangle. Each part has its own light. Each reading shows which lights are on and which are off at the same moment. You can look back at the readings in the history.",
+            "After the last reading for a device, you will see a claim about how its parts are connected. You can look back at every reading while you decide whether the claim is true or false. You will then say how confident you are that the answer you chose is correct, from 50% (either answer seems equally likely) to 100% (certain).",
+            "You will work through one guided practice problem and then try one on your own. After each practice problem, you will see the machine’s connections and an explanation. You will then begin the 60 main problems in three parts of 20, 30 and 10. Each shows eight readings, one every three-quarters of a second. On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence. The next problem begins automatically. After every ten problems before the end, you can take a break or continue straight away. Your study payment is the same either way."
+          ]
+        },
+        {
+          "heading": "How long will it take, and what will I be paid?",
+          "paragraphs": [
+            "{{payment_summary}}",
+            "Payment is independent of how many answers you get right. Partial payment applies if you stop early or a study-related technical problem interrupts the session.",
+            "{{compensation_procedure}}"
+          ]
+        },
+        {
+          "heading": "How might taking part affect me?",
+          "paragraphs": [
+            "You may find some judgements difficult or tiring, especially when the readings fit more than one explanation. You can take a break when one is offered or leave the study at any time. We do not expect a direct personal benefit. There is a small risk that someone could identify your answers if the private records were disclosed."
+          ]
+        },
+        {
+          "heading": "Can I stop or ask for my data to be removed?",
+          "paragraphs": [
+            "The task saves your responses as you go. You can stop at any point and read the study explanation. If you want your responses removed, contact Fletcher Scott or Dr Lauren Saling within seven days after you read the explanation and give the withdrawal code shown there. If you lose the code, contact us privately. Asking to remove your responses will not reduce the payment you have earned."
+          ]
+        },
+        {
+          "heading": "What happens to my information?",
+          "paragraphs": [
+            "We record your eligibility and consent, which readings and claims you saw, your choices, confidence ratings and response times. We also record when you change an answer, pause or lose your connection so that we can tell what happened during the task.",
+            "The research team will hold the research records securely at RMIT for at least five years. We may share de-identified research data in a public repository so that other researchers can check the results. Public data may remain available indefinitely.",
+            "We report results for groups of participants. Any data we make public will exclude Prolific IDs, individual written comments and details of timing that could identify someone."
+          ]
+        },
+        {
+          "heading": "Who can I contact?",
+          "paragraphs": [
+            "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+            "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 28567."
+          ]
+        }
+      ],
+      "consent": "I have read the information about this study and have had the opportunity to ask questions. I understand that de-identified data may be shared publicly and that I can ask to withdraw my data within seven days after the explanation. I agree to take part."
+    },
+    "debrief": {
+      "title": "How the evaluator worked",
+      "introduction": "Thank you for taking part. We wanted to know whether a history of being told “Correct” or “Incorrect” changes what people judge to be true on later problems and how confident they feel.",
+      "pre_assignment": "You left before being assigned to a group. In Part 1, some groups receive messages set in advance, one receives messages based on its answers, and one receives no messages.",
+      "groups": {
+        "high_affirmation": "In Part 1, your messages were set in advance. Your schedule had 16 “Correct” and four “Incorrect” messages. Either message could appear whether your answer was right or wrong.",
+        "low_affirmation": "In Part 1, your messages were set in advance. Your schedule had four “Correct” and 16 “Incorrect” messages. Either message could appear whether your answer was right or wrong.",
+        "veridical_feedback": "In Part 1, your group received feedback based on the actual device. “Correct” meant that your answer matched the device’s connections and “Incorrect” meant that it did not.",
+        "no_feedback": "Your group received no “Correct” or “Incorrect” messages in Part 1. This lets us compare later judgements with those of people who received messages."
+      },
+      "counts": "Your recorded Part 1 totals were {affirmations} for “Correct” and {contradictions} for “Incorrect”.",
+      "shared": [
+        "People were assigned to one of four groups. Two groups received messages set in advance, one favouring “Correct” and the other favouring “Incorrect”. A third group received messages based on its answers. A fourth group received none. We waited to explain this because knowing how the messages were chosen could have changed how people used them.",
+        "Part 2 was designed to give everyone a series of new devices without feedback. If you reached Part 3, any messages you saw there reflected whether your answer matched the device’s actual connections. Some readings are consistent with several possible connections. These messages do not measure your general reasoning ability."
+      ],
+      "pilot": [],
+      "withdrawal": "If you would like us to remove your responses, keep your withdrawal code and send it to Fletcher Scott or Dr Lauren Saling within seven days after reading this explanation. If you lose the code, contact the research team privately. Your decision will not reduce the payment you have earned.",
+      "contacts": [
+        "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+        "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 28567."
+      ]
+    }
+  }
+}
