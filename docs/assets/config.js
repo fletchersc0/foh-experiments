@@ -1,0 +1,91 @@
+// Site-relative files are resolved by the entrypoint on Pages and on the local review server.
+const STUDIES = {
+  feedback_overhypothesis: 512,
+  causal_proposition: 200
+};
+
+function requireText(value, name) {
+  if (typeof value !== 'string' || !value.trim()) throw new Error('Missing study setting: ' + name);
+  return value.trim();
+}
+
+function checkHTTPS(value, name) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error('Invalid study URL: ' + name); }
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid study URL: ' + name);
+  return url.href;
+}
+
+function applyCopy(template, values) {
+  if (Array.isArray(template)) return template.map(x => applyCopy(x, values)).filter(x => x !== '');
+  if (template !== null && typeof template === 'object')
+    return Object.fromEntries(Object.entries(template).map(([k, v]) => [k, applyCopy(v, values)]));
+  if (typeof template !== 'string') return template;
+  return template.replace(/\{\{([a-z_]+)\}\}/g, (_, key) => {
+    if (!Object.hasOwn(values, key)) throw new Error('Unknown participant text field: ' + key);
+    return values[key];
+  });
+}
+
+export async function loadStudyInfo(cohort, loadJSON) {
+  if (!['engineering', 'pilot', 'main'].includes(cohort)) throw new Error('Unknown study cohort.');
+  const [config, copies] = await Promise.all([loadJSON('site-config.json'), loadJSON('study-copy.json')]);
+  if (!Object.hasOwn(STUDIES,config.study_id) || config.conditionCount !== STUDIES[config.study_id])
+    throw new Error('The configured study or number of allocation slots is invalid.');
+  const rehearsal = cohort === 'engineering';
+  const repeatReturnURL=config.repeatReturnURL || 'https://app.prolific.com/submissions/';
+  const phase = rehearsal ? 'pilot' : cohort;
+  const release = config.cohorts?.[phase];
+  if (!release || !copies[phase]) throw new Error('Missing study cohort configuration.');
+  const strings = {payment_summary:'', compensation_procedure:''};
+  if (!rehearsal) {
+    if (config.cohorts.pilot?.open === true && config.cohorts.main?.open === true)
+      throw new Error('Pilot and main collection share an allocation counter. Open only one cohort in site-config.json.');
+    if (release.open !== true) throw new Error('This study is not currently open for participation.');
+    requireText(config.experimentID,'experimentID');
+    if (!Number.isInteger(release.conditionOffset) || release.conditionOffset < 0 || release.conditionOffset >= config.conditionCount)
+      throw new Error('The configured allocation offset is invalid.');
+    const currency = requireText(release.payment_currency,'payment_currency').toUpperCase();
+    if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Invalid payment currency.');
+    if (!Number.isFinite(release.advertised_duration_minutes) || release.advertised_duration_minutes <= 0 ||
+        !Number.isFinite(release.advertised_payment) || release.advertised_payment <= 0)
+      throw new Error('The study’s duration and payment have not been configured.');
+    strings.payment_summary = `The study takes about ${release.advertised_duration_minutes} minutes. You will receive ${new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(release.advertised_payment)} for completing it.`;
+    strings.compensation_procedure = requireText(release.compensation_procedure,'compensation_procedure');
+    checkHTTPS(config.registryURL,'registryURL');
+    const returnURL=new URL(checkHTTPS(repeatReturnURL,'repeatReturnURL'));
+    if (returnURL.hostname !== 'prolific.com' && !returnURL.hostname.endsWith('.prolific.com'))
+      throw new Error('The repeat return URL must lead to Prolific.');
+    checkHTTPS(release.completion_redirect_url, 'completion_redirect_url');
+    for (const key of ['screenout_route','technical_failure_route','withdrawal_route']) {
+      if (release[key]) checkHTTPS(release[key],key);
+    }
+  }
+  const copy = applyCopy(copies[phase], strings);
+  copy.picf.sections = copy.picf.sections.filter(section => section.paragraphs.length);
+  const contacts = copy.debrief.contacts;
+  const withdrawal = copy.picf.sections.find(s => s.heading === 'Can I stop or ask for my data to be removed?');
+  const version = requireText(release.copy_version,'copy_version');
+  const information = copy.picf.sections.map(s => [s.heading,...s.paragraphs].join('\n\n')).join('\n\n');
+  const manualReturn = 'Return to Prolific and follow the instructions for returning your submission. If you need assistance, contact the research team through Prolific.';
+  return {
+    study_id:config.study_id, cohort_id:cohort, buildVersion:config.buildVersion, participantCopy:copy,
+    experimentID:rehearsal ? '' : config.experimentID.trim(),
+    linkageExperimentID:rehearsal ? '' : (config.linkageExperimentID?.trim() || config.experimentID.trim()),
+    registryURL:rehearsal ? null : config.registryURL, repeatReturnURL:rehearsal ? null : repeatReturnURL,
+    conditionCount:config.conditionCount, conditionOffset:release.conditionOffset, slotMap:release.slotMap,
+    allocationRecovery:release.allocationRecovery,
+    information_sheet_version:version, consent_text_version:version, approved_debrief_version:version,
+    approved_information_text:information, approved_information_sheet_text:information,
+    approved_consent_text:copy.picf.consent, approved_withdrawal_process:withdrawal.paragraphs.join('\n\n'),
+    research_contacts:contacts.slice(0,-1).join('\n\n'), ethics_contact:contacts.at(-1),
+    technical_support_contact:contacts[0], privacy_contact:contacts[0],
+    advertised_duration_minutes:rehearsal ? null : release.advertised_duration_minutes,
+    advertised_payment:rehearsal ? null : release.advertised_payment,
+    payment_currency:release.payment_currency, compensation_procedure:strings.compensation_procedure,
+    completion_redirect_url:rehearsal ? null : release.completion_redirect_url,
+    screenout_route:rehearsal ? null : release.screenout_route || manualReturn,
+    technical_failure_route:rehearsal ? null : release.technical_failure_route || manualReturn,
+    withdrawal_route:rehearsal ? null : release.withdrawal_route || manualReturn
+  };
+}
