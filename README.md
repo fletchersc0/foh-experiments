@@ -1,6 +1,6 @@
 # feedback-overhypothesis-experiments
 
-This repository contains materials for two experiments investigating how people judge propositions about observations.
+This repository contains materials for an experiment investigating how people judge propositions about observations.
 
 To preserve the integrity of ongoing data collection, predictions are not described publicly at this stage.
 
