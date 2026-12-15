@@ -554,7 +554,11 @@ export function deliveryDelta(s,route,body={},result={}) {
   const revisions=s.delivery_revision ?? 0;
   const changedRows=new Set();
   if (route==='events' || route.endsWith('/feedback-ack')) {
-    const changed=events.filter(e=>['investigation_started','choice_changed','confidence_selected',
+    // Keep every slider event in the local journal and the final export.
+    // A slider movement alone must not queue a network save. Returning null
+    // leaves delivery_cursor in place, so the next checkpoint includes the
+    // pending events, normally together with the confirmed response.
+    const changed=events.filter(e=>['investigation_started','choice_changed',
       'query_presented','feedback_painted','suspicion_answered','final_question_answered'].includes(e.event_type));
     if (!changed.length) return null;
     for (const e of changed) if (e.trial_id) changedRows.add(e.trial_id);

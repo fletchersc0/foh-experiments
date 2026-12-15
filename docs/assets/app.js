@@ -1,6 +1,6 @@
 import {el,button} from './response.js';
 import {renderPages,helpContent} from './screens.js?v=20261215.7';
-import {Session,studyInfo} from './transport.js?v=20261215.7';
+import {Session,studyInfo} from './transport.js?v=20261215.8';
 import {TrialScreen,trialStates} from './trials.js?v=20261215.7';
 
 class Cancelled extends Error {}
@@ -163,13 +163,39 @@ class ParticipantApp {
     }
     this.next('Continue',()=>this.move('step',{action:'pilot_display_questions',...answers}));
   }
+  async finishSession(cp) {
+    const net=this.net;
+    if(cp.reason!=='completed' || cp.cohort_id==='engineering')return net.finishSending();
+
+    const status=el('p','Saving your responses…',{role:'status'});
+    this.main.append(status);
+    this.p('Please keep this tab open. Your link back to Prolific will appear here when saving is complete.');
+
+    // Read only the local queue. The indicator never controls delivery or the return link.
+    let timer, finished=false;
+    const update=async()=>{
+      try {
+        const left=await net.pendingUploads();
+        if(finished || !status.isConnected)return;
+        const text=left>1 ? 'Saving your responses. '+left+' uploads remaining.' : 'Finishing your upload…';
+        if(status.textContent!==text)status.textContent=text;
+        if(left>1)timer=setTimeout(update,3000);
+      } catch {
+        // If the count is unavailable, keep the general saving message.
+      }
+    };
+    timer=setTimeout(update,2500);
+    try {await net.finishSending();}
+    finally {finished=true;clearTimeout(timer);}
+  }
+
   async show(cp) {
     this.net.checkpoint=cp;
     if(this.net.info.study_id!==cp.study_id || this.net.info.cohort_id!==cp.cohort_id)throw new Error('Wrong study checkpoint');
     if(['complete','screenout'].includes(cp.state)){
       this.clear('saving');this.progress('');this.heading('Finishing your session');
       this.help.hidden=this.exit.hidden=true;
-      await this.net.finishSending();
+      await this.finishSession(cp);
     }
     this.clear(cp.state);this.progress('');this.status('');
     this.help.hidden=!this.running;this.exit.hidden=['screenout','complete','debrief'].includes(cp.state);
@@ -306,6 +332,15 @@ class ParticipantApp {
       return;
     }
     const contact=this.net?.info?.technical_support_contact || this.net?.info?.research_contacts;
+    const cp=this.net.checkpoint;
+    if(cp?.state==='complete' && cp.reason==='completed' && cp.cohort_id!=='engineering') {
+      this.clear('technical_hold');this.progress('');this.heading('Saving interrupted');
+      this.help.hidden=this.exit.hidden=true;
+      this.p('We could not confirm that your responses were saved. Please keep this tab open, check your connection and try again.');
+      this.next('Retry saving',()=>this.restore(false));
+      if(contact)this.paragraphs(contact);
+      return;
+    }
     this.clear('technical_hold');this.progress('');this.heading('Waiting to resume');
     this.help.hidden=true;
     if(error?.participantMessage)this.p(error.participantMessage);

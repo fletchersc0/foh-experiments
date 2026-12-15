@@ -1,5 +1,5 @@
 import {loadStudyInfo} from './config.js';
-import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261215.7';
+import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261215.8';
 import {PipeDelivery} from './pipe.js';
 import {normalizeID,participantHash,missingID} from './entry.js';
 
@@ -277,6 +277,12 @@ export class Session {
     this.draining=send();
     try{await this.draining;}finally{this.draining=null;}
   }
+  // A read-only count for the saving screen, scoped to the current session.
+  async pendingUploads() {
+    const pending=this.db.transaction('outbox').objectStore('outbox').index('session');
+    return result(pending.count(IDBKeyRange.only(this.identity.session_id)));
+  }
+
   async finishSending() {
     if(!this.terminalReceipt){
       await this.flush();
