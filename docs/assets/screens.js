@@ -48,7 +48,9 @@ export function helpContent() {
     const row = body.insertRow();
     row.append(el('th',statement,{scope:'row'}), el('td',meaning));
   }
-  node.append(table,el('h3','Reporting confidence'),
+  node.append(table,el('h3','Choosing an answer'),
+    el('p','On main problems, aim to choose True or False within 20 seconds of seeing the statement. If you need longer, you can still answer. There is no time limit for rating your confidence.'),
+    el('h3','Reporting confidence'),
     el('p','Give the chance that your chosen answer is correct. Choose 50% if True and False seem equally likely, and 100% if you are certain. If you change your answer, select your confidence again.'));
   return node;
 }
@@ -144,6 +146,7 @@ export function renderPages(app, cp) {
       app.p(`You will complete ${schedule.main}. Each uses a new machine whose connections can differ. You can take a break ${schedule.breaks}.`);
       if (feedback) app.p('On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence.');
       else app.p('During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
+      app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
       go('Continue',()=>app.move('assignment',{idempotency_key:net.data.assignmentKey ||= crypto.randomUUID()}));return;
     }
     case 'part_intro':

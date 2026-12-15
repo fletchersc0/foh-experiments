@@ -1,4 +1,4 @@
-import {el,button,ResponseState,renderResponse,SCALE_ID} from './response.js';
+import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
 import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.9';
 import {observationDisplay} from './observation.js?v=20261215.9';
@@ -11,7 +11,7 @@ export class TrialScreen {
     this.rowIntervalMs=cp.row_interval_ms ?? 1000;
     if(this.net.data.trial?.id!==this.id) {
       this.net.data.trial={id:this.id,rows:0,choice:null,confidence:null,choiceRT:null,confidenceRT:null,
-        evidenceStart:null,queryStart:null,wallQuery:null,reminder:false,skip:false};
+        evidenceStart:null,queryStart:null,wallQuery:null,paceWarning:false,paceTarget:false};
       this.net.save();
     }
     this.saved=this.net.data.trial;
@@ -130,13 +130,14 @@ export class TrialScreen {
     }
     this.control=renderResponse({model:this.model,order:q.choice_button_order,
       onChoice:(choice,previous,method)=>{
+        if(this.paceNotice)this.paceNotice.textContent='';
         saved.choice=choice;saved.confidence=null;saved.confidenceRT=null;saved.choiceRT=this.elapsed();
         app.record('choice_changed',{previous_choice:previous,choice,input_method:method,confidence_reset:previous!==null});
       },
       onConfidence:(n,method)=>{
         saved.confidence=n;saved.confidenceRT=Math.max(0,this.elapsed()-(saved.choiceRT || 0));
         app.record('confidence_selected',{choice:this.model.choice,confidence_percent:n,input_method:method,active_selection:true});
-      },onSubmit:()=>app.act(()=>this.commit(false))});
+      },onSubmit:()=>app.act(()=>this.commit())});
     // Input is enabled only after the visible query onset is recorded.
     this.control.inert=true;judgement.append(this.control);
     // Keep the evidence in place when the claim fits. On short screens, bring the
@@ -159,38 +160,55 @@ export class TrialScreen {
     if(this.guide)recordGuideView(app,'judgement');
     this.control.inert=false;
     if(this.guide)this.control.querySelector('.actions').prepend(this.guide.navigation('judgement').firstElementChild);
-    if(q.allow_skip) {
-      const timer=async()=>{
-        const notice=el('div',null,{class:'note',role:'status'});this.control.append(notice);
-        await app.waitVisible(Math.max(0,60000-this.elapsed()));
-        notice.append(el('p','Please make your judgement when you are ready.'));
-        if(!saved.reminder) {saved.reminder=true;app.record('reminder_presented',{reminder_id:'response-reminder',query_elapsed_active_visible_ms:this.elapsed()});}
-        await app.waitVisible(Math.max(0,q.skip_available_after_active_visible_ms-this.elapsed()));
-        notice.append(el('p','You may skip this problem if you wish.'),button('Skip',()=>app.act(()=>this.commit(true))));
-        if(!saved.skip){saved.skip=true;app.record('skip_enabled',{query_elapsed_active_visible_ms:this.elapsed()});}
-      };
-      app.background(timer());
+    if(this.phase()==='main' && this.model.choice===null) {
+      // A polite notice below the controls never moves the choice buttons or takes focus.
+      this.paceNotice=el('div',null,{class:'small choice-pace',role:'status','aria-atomic':'true'});
+      this.control.append(this.paceNotice);
+      app.background(this.paceChoice());
     }
   }
+  async paceChoice() {
+    const {app,net,saved,model,paceNotice}=this, generation=app.generation;
+    const undecided=()=>app.generation===generation && model.choice===null && !net.data.pending;
+    const show=(flag,id,message)=>{
+      paceNotice.textContent=message;
+      // Restore a visible notice on reload without logging a second exposure.
+      if(saved[flag])return;
+      saved[flag]=true;
+      app.record('reminder_presented',{reminder_id:id,query_elapsed_active_visible_ms:this.elapsed()});
+    };
+    // Timings are relative to the first painted statement, including on resume.
+    // Neither reveal time nor time spent in Help or paused counts.
+    const warningMs=15000, targetMs=20000;
+    if(this.elapsed()<warningMs)await app.waitVisible(warningMs-this.elapsed());
+    if(!undecided())return;
+    const remaining=targetMs-this.elapsed();
+    if(remaining>0) {
+      const seconds=Math.ceil(remaining/1000);
+      show('paceWarning','choice-warning-15s',
+        'About '+seconds+(seconds===1?' second':' seconds')+' until the 20-second target.');
+      await app.waitVisible(Math.max(0,targetMs-this.elapsed()));
+    }
+    if(undecided())show('paceTarget','choice-target-20s',
+      'Please give your best judgement, even if you’re unsure.');
+  }
   elapsed() {return Math.max(0,this.net.clock.time-(this.saved.queryStart ?? this.net.clock.time));}
-  async commit(skip) {
+  async commit() {
     const {app,net,model,saved}=this;
     if(net.data.pending)return;
-    if(!skip)model.confirm();
+    model.confirm();
     this.control.inert=true;
-    saved.skipped=skip;
     const elapsed=this.elapsed(),key=crypto.randomUUID(),id=crypto.randomUUID();
-    const value=skip ? null : model.selectedConfidence;
-    const props={choice:model.choice,response_event_id:id,idempotency_key:key};
-    if(!skip)props.confidence_percent=value;
-    const event=net.event(skip?'skip_clicked':'response_submit_clicked',props,'query_response',this.id);
+    const value=model.selectedConfidence;
+    const props={choice:model.choice,response_event_id:id,idempotency_key:key,confidence_percent:value};
+    const event=net.event('response_submit_clicked',props,'query_response',this.id);
     net.data.pending={schema:'causal-browser-response-commit-v1',study_id:net.info.study_id,cohort_id:net.info.cohort_id,
       session_id:net.identity.session_id,trial_id:this.id,query_delivery_token:this.question.query_delivery_token,
       idempotency_key:key,response_event_id:id,client_instance_id:net.instance,page_instance_id:net.pageId,
-      client_sequence:++net.data.sequence,commit_kind:skip?'skip':'complete',choice:model.choice,
-      confidence_percent:value,confidence_explicit_selection:!skip,confidence_confirmed:!skip,response_scale_id:SCALE_ID,
-      clock:event.clock,rt:{choice_rt_ms:saved.choiceRT,confidence_rt_ms:skip?null:saved.confidenceRT,
-      submit_rt_ms:skip?null:elapsed,response_active_visible_ms:elapsed}};
+      client_sequence:++net.data.sequence,commit_kind:'complete',choice:model.choice,
+      confidence_percent:value,confidence_explicit_selection:true,confidence_confirmed:true,response_scale_id:SCALE_ID,
+      clock:event.clock,rt:{choice_rt_ms:saved.choiceRT,confidence_rt_ms:saved.confidenceRT,
+      submit_rt_ms:elapsed,response_active_visible_ms:elapsed}};
     net.save();
     app.clear('submit_pending');app.heading('Saving your response');
     return this.sendCommit();
@@ -232,6 +250,7 @@ export class TrialScreen {
         app.heading('Practice complete');
         app.p('Each of the 60 main problems uses a new machine.');
         app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
+        app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
       } else {
         app.heading('Now try one on your own');
         app.p('Different connections can produce the same readings. Use all eight readings to make your best judgement, then say how sure you are.');

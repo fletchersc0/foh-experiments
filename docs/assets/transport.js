@@ -1,5 +1,5 @@
 import {loadStudyInfo} from './config.js';
-import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261215.8';
+import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261215.10';
 import {PipeDelivery} from './pipe.js';
 import {normalizeID,participantHash,missingID} from './entry.js';
 

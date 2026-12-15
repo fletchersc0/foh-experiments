@@ -362,18 +362,17 @@ async function trialRequest(state, tid, action, b) {
       return {...pub,payload_kind:'query',query_delivery_token:t.query_token,proposition_text:item.proposition_text,
         choice_labels:{0:'False',1:'True'},confidence_prompt:'How likely is it that the answer you just chose is correct?',
         confidence_minimum:50,confidence_maximum:100,confidence_step:1,confidence_visual_initial_percent:50,
-        confidence_default_response:null,submit_label:'Submit',allow_skip:feedback(state) && state.phase === 'main',
-        skip_available_after_active_visible_ms:feedback(state) && state.phase === 'main' ? 120000 : null};
+        confidence_default_response:null,submit_label:'Submit',allow_skip:false,
+        skip_available_after_active_visible_ms:null};
     case 'response': {
       expect(state.state === 'query_response' && t.query_presented && t.query_token === b.query_delivery_token);
       expect(b.study_id===state.study_id && b.session_id===state.session_id && b.cohort_id===state.cohort_id &&
         b.trial_id === t.id && b.response_scale_id === SCALE && b.idempotency_key && b.response_event_id,400);
-      const skip=b.commit_kind === 'skip', practice=state.phase === 'practice';
-      expect((skip || b.commit_kind === 'complete') && t.choice === b.choice,422);
-      if (skip) expect(feedback(state) && !practice && b.rt.response_active_visible_ms >=120000,422);
-      else expect([0,1].includes(b.choice) && t.confidence !== null && t.confidence === b.confidence_percent &&
+      const practice=state.phase === 'practice';
+      expect(b.commit_kind === 'complete' && t.choice === b.choice,422);
+      expect([0,1].includes(b.choice) && t.confidence !== null && t.confidence === b.confidence_percent &&
         b.confidence_confirmed && b.confidence_explicit_selection,422);
-      const code=practice || skip ? null : item.feedback_by_choice?.[b.choice] ?? null;
+      const code=practice ? null : item.feedback_by_choice?.[b.choice] ?? null;
       const delivery=code === null ? null : uuid();
       const saved={schema_version:'causal-browser-response-receipt-v1',session_id:state.session_id,trial_id:t.id,
         commit_id:uuid(),response_event_id:b.response_event_id,
