@@ -4,7 +4,7 @@
       "title": "Investigating devices with three parts",
       "paragraphs": [
         "You will watch the lights on a series of machines. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
-        "You will work through one guided practice problem and then try one on your own. You will then complete 60 main problems. You can take breaks along the way. On some problems an automated evaluator will display a message after your answer.",
+        "You will work through one guided practice problem and then try one on your own. You will then complete 60 main problems. You can take breaks along the way. On some problems, you will receive feedback after your answer.",
         "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
         "{{payment_summary}}"
       ]
@@ -16,7 +16,7 @@
           "heading": "Why are we doing this study?",
           "paragraphs": [
             "We invite you to take part in an online study at RMIT University. Taking part is voluntary. You can ask us questions before deciding, decline to take part or stop at any time. Your decision will not affect your relationship with the researchers or RMIT.",
-            "We are interested in how people use observations to judge claims about cause and effect, and how confident they feel about their judgements. On some problems an automated evaluator will display a message after your answer."
+            "We are interested in how people use observations to judge claims about cause and effect, and how confident they feel about their judgements. On some problems, you will receive feedback after your answer."
           ]
         },
         {
@@ -73,7 +73,7 @@
       "consent": "I have read the information about this study and have had the opportunity to ask questions. I understand that de-identified data may be shared publicly and that I can ask to withdraw my data within seven days after the explanation. I agree to take part."
     },
     "debrief": {
-      "title": "How the evaluator worked",
+      "title": "How the feedback worked",
       "introduction": "Thank you for taking part. We wanted to know whether a history of being told “Correct” or “Incorrect” changes what people judge to be true on later problems and how confident they feel.",
       "pre_assignment": "You left before being assigned to a group. In Part 1, some groups receive messages set in advance, one receives messages based on its answers, and one receives no messages.",
       "groups": {

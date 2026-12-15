@@ -1,19 +1,19 @@
 {
   "study_id": "feedback_overhypothesis",
-  "buildVersion": "pages-2026-12-15.3",
+  "buildVersion": "pages-2026-12-15.4",
   "experimentID": "XjQMGeOmdAUE",
   "linkageExperimentID": "",
   "conditionCount": 512,
   "cohorts": {
     "pilot": {
       "open": false,
-      "copy_version": "pages-2026-12-09.8-pilot",
+      "copy_version": "pages-2026-12-15.4-pilot",
       "conditionOffset": 0,
-      "advertised_duration_minutes": null,
-      "advertised_payment": null,
+      "advertised_duration_minutes": 45,
+      "advertised_payment": 8.25,
       "payment_currency": "GBP",
-      "compensation_procedure": "",
-      "completion_redirect_url": "",
+      "compensation_procedure": "If you finish the study, select “Complete participation” on the final screen to return to Prolific. For help with payment, including partial payment, please message the research team through Prolific.",
+      "completion_redirect_url": "https://app.prolific.com/submissions/complete?cc=CANEOMFJ",
       "screenout_route": "",
       "technical_failure_route": "",
       "withdrawal_route": ""
