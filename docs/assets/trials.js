@@ -224,6 +224,22 @@ export class TrialScreen {
     const data=await this.request('practice-explanation');
     if(data.trial_id!==this.id || data.phase!=='practice')throw new Error('Invalid practice explanation');
     const {app}=this;
+    const advance = () => app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id});
+    if (this.cp.study_id === 'feedback_overhypothesis') {
+      // Give the same instructions for either choice, including after a reload.
+      app.clear('practice_explanation');
+      if (this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
+        app.heading('Practice complete');
+        app.p('Each of the 60 main problems uses a new machine.');
+        app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
+      } else {
+        app.heading('Now try one on your own');
+        app.p('Different connections can produce the same readings. Use all eight readings to make your best judgement, then say how sure you are.');
+        if (data.practice_position === 1) recordGuideView(app, 'independent_intro', '2026-12-15.6');
+      }
+      app.next(data.continue_label,advance);
+      return;
+    }
     const guided = data.practice_position === 1 && (this.saved.guided || Boolean(data.alternative_graph));
     app.clear('practice_explanation');app.heading(guided?'Inside this practice machine':'Practice explanation');
     if(guided)app.main.dataset.guideStep='reveal';
@@ -254,11 +270,9 @@ export class TrialScreen {
     }
     if(this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
       app.p('The main study begins next. Each problem uses a new machine.');
-      app.p(this.cp.study_id === 'feedback_overhypothesis'
-        ? 'On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence.'
-        : 'During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
+      app.p('During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
     }
-    app.next(data.continue_label,()=>app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id}));
+    app.next(data.continue_label,advance);
   }
   async after(receipt,resumed) {
     const {app,net,saved}=this;

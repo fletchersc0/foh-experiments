@@ -389,10 +389,13 @@ async function trialRequest(state, tid, action, b) {
     }
     case 'feedback-ack': return acceptEvents(state,[b.event]);
     case 'practice-explanation':
-      expect(state.state === 'practice_explanation' && state.phase === 'practice' && t.receipt && item.explanation);
+      // The checkpoint and timestamp also cover a neutral transition. Feedback
+      // practice must never return a solution, including on a resumed visit.
+      expect(state.state === 'practice_explanation' && state.phase === 'practice' && t.receipt &&
+        (feedback(state) || item.explanation));
       t.explanation_at ??= now();
       return {schema:'causal-browser-practice-explanation-v1',session_id:state.session_id,trial_id:t.id,phase:'practice',
-        practice_position:item.position,commit_id:t.receipt.commit_id,...item.explanation,
+        practice_position:item.position,commit_id:t.receipt.commit_id,...(feedback(state) ? {} : item.explanation),
         continue_label:shortened(state) && item.position===2 ? 'Start main study' : 'Continue'};
     case 'advance': {
       expect(t.receipt && b.commit_id === t.receipt.commit_id);
