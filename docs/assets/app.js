@@ -1,7 +1,7 @@
 import {el,button} from './response.js';
-import {renderPages,helpContent} from './screens.js';
-import {Session,studyInfo} from './transport.js';
-import {TrialScreen,trialStates} from './trials.js';
+import {renderPages,helpContent} from './screens.js?v=20261215.7';
+import {Session,studyInfo} from './transport.js?v=20261215.7';
+import {TrialScreen,trialStates} from './trials.js?v=20261215.7';
 
 class Cancelled extends Error {}
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
