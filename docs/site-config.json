@@ -1,13 +1,13 @@
 {
   "study_id": "feedback_overhypothesis",
-  "buildVersion": "pages-2026-12-15.8",
+  "buildVersion": "pages-2026-12-15.9",
   "experimentID": "XjQMGeOmdAUE",
   "linkageExperimentID": "",
   "conditionCount": 512,
   "cohorts": {
     "pilot": {
       "open": false,
-      "copy_version": "pages-2026-12-15.6-pilot",
+      "copy_version": "pages-2026-12-15.9-pilot",
       "conditionOffset": 0,
       "advertised_duration_minutes": 45,
       "advertised_payment": 8.25,
@@ -20,7 +20,7 @@
     },
     "main": {
       "open": false,
-      "copy_version": "pages-2026-12-15.6-main",
+      "copy_version": "pages-2026-12-15.9-main",
       "conditionOffset": 0,
       "advertised_duration_minutes": null,
       "advertised_payment": null,
