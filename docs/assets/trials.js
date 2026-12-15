@@ -255,7 +255,7 @@ export class TrialScreen {
     if(this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
       app.p('The main study begins next. Each problem uses a new machine.');
       app.p(this.cp.study_id === 'feedback_overhypothesis'
-        ? 'On some problems an automated evaluator will display “Correct” or “Incorrect” after you submit your judgement.'
+        ? 'On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence.'
         : 'During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
     }
     app.next(data.continue_label,()=>app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id}));

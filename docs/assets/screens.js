@@ -142,7 +142,7 @@ export function renderPages(app, cp) {
       }
       app.heading('Ready for the main problems');
       app.p(`You will complete ${schedule.main}. Each uses a new machine whose connections can differ. You can take a break ${schedule.breaks}.`);
-      if (feedback) app.p('On some problems an automated evaluator will display “Correct” or “Incorrect” after you submit your judgement.');
+      if (feedback) app.p('On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence.');
       else app.p('During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
       go('Continue',()=>app.move('assignment',{idempotency_key:net.data.assignmentKey ||= crypto.randomUUID()}));return;
     }
