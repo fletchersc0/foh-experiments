@@ -1,6 +1,6 @@
 {
   "study_id": "feedback_overhypothesis",
-  "buildVersion": "pages-2026-12-09.8",
+  "buildVersion": "pages-2026-12-15.3",
   "experimentID": "XjQMGeOmdAUE",
   "linkageExperimentID": "",
   "conditionCount": 512,
@@ -31,7 +31,5 @@
       "technical_failure_route": "",
       "withdrawal_route": ""
     }
-  },
-  "registryURL": "",
-  "repeatReturnURL": "https://app.prolific.com/submissions/"
+  }
 }
