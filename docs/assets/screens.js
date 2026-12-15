@@ -1,3 +1,4 @@
+import {arrowExamples} from './tutorial.js?v=20261215.11';
 import {el,button} from './response.js';
 export {graphFigure} from './shapes.js';
 
@@ -26,7 +27,7 @@ const finalQuestions = [
   }
 ];
 const definitions = [
-  ['The circle directly affects the square.', 'Changing the circle can change the square without the effect having to pass through the triangle.'],
+  ['The circle directly affects the square.', 'The circle can change how likely the square is to be on without the effect having to pass through the triangle.'],
   ['The circle affects the square, either directly or through the triangle.', 'The effect can travel directly, through the triangle, or both ways.'],
   ['The circle directly affects the triangle, and the triangle directly affects the square.', 'Both connections must be present. The circle may also directly affect the square.'],
   ['The triangle directly affects both the circle and the square.', 'Two arrows start at the triangle, one to each of the other parts.'],
@@ -37,8 +38,9 @@ export function helpContent() {
   const node = el('div');
   node.append(el('h3','Reading the table'),
     el('p','Each row shows all three lights at the same moment. The readings are independent. Nothing carries over between rows. The order of the rows and the positions of the shapes give no clues about the connections. Each new problem uses a new device.'),
+    arrowExamples('h3'),
     el('h3','What the statements mean'),
-    el('p','An arrow points from the part that affects another part to the part it affects. A connection can make the other part more likely or less likely to be on. Its effect can depend on the third part. Other connections can also be present.'));
+    el('p','A connection can make a light more or less likely to be on. One exception doesn’t rule it out. A part can affect another both directly and through a third part.'));
   const table = el('table',null,{class:'definitions'});
   table.append(el('caption','Examples of the five kinds of statement',{class:'sr-only'}));
   const head = table.createTHead().insertRow();

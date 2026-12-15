@@ -163,6 +163,33 @@ body:has(dialog[open]) .message { visibility: hidden; }
 .guided-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin: .5rem auto; }
 .guided-comparison p, .guided-copy p { font-size: inherit; line-height: inherit; }
 
+/* Guided practice only. The outline singles out a counterexample within the shaded group. */
+.evidence tr.guide-exception { outline: 2px solid var(--ink); outline-offset: -2px; }
+.evidence tr.guide-exception > td:first-child { box-shadow: none; }
+.guided-comparison { width: 100%; text-align: left; }
+.guided-comparison > h2, .arrow-examples > :is(h2, h3) { margin: 0 0 .3rem; font-size: 1.06rem; line-height: 1.25; }
+.guided-comparison > p { color: var(--hint); }
+.arrow-examples { margin-top: .85rem; border-top: 1px solid var(--line); padding-top: .65rem; text-align: left; }
+.arrow-examples > p { color: var(--hint); font-size: .92rem; line-height: 1.36; margin: 0 0 .3rem; }
+.arrow-example { display: grid; grid-template-columns: minmax(6rem, 32%) minmax(0, 1fr); align-items: center;
+  gap: .9rem; padding: .38rem 0; font-size: .88rem; line-height: 1.3; color: var(--hint); }
+.arrow-example + .arrow-example { border-top: 1px solid #303030; }
+.arrow-example strong { display: block; font-weight: 600; color: var(--ink); }
+.arrow-path { display: flex; width: 100%; max-width: 9rem; align-items: center; gap: .16rem; color: var(--ink); }
+.arrow-path .shape-icon { width: 1.35rem; height: 1.35rem; }
+.example-link { flex: 1; height: 2px; background: currentColor; position: relative; margin-inline: .04rem; }
+.example-link::after { content: ''; position: absolute; top: 50%; right: 0; width: .33rem; height: .33rem;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateY(-50%) rotate(45deg); }
+.example-link.reverse { transform: rotate(180deg); }
+@media (max-width: 460px) {
+  .arrow-example { grid-template-columns: 1fr; gap: .28rem; padding: .6rem 0; }
+}
+@media (min-width: 800px) and (max-width: 1020px) {
+  .guided-comparison { font-size: .94rem; }
+  .arrow-example { gap: .6rem; font-size: .85rem; }
+  .arrow-path .shape-icon { width: 1.15rem; height: 1.15rem; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   main[data-guide-step=reveal] .practice-graph line { animation: practice-arrow .65s ease-out; }
   @keyframes practice-arrow {

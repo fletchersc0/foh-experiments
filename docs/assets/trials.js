@@ -1,6 +1,6 @@
 import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
-import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.9';
+import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.11';
 import {observationDisplay} from './observation.js?v=20261215.9';
 
 export const trialStates = new Set(['ready','evidence','query_response','post_response','practice_explanation']);
@@ -115,7 +115,7 @@ export class TrialScreen {
     const claim=shapeText(q.proposition_text);
     section.append(title,el('p',claim,{class:'proposition'}));
     if(this.guide) {
-      section.append(el('p','Could changing the circle change the square without the effect having to pass through the triangle?',{class:'guided-definition'}));
+      section.append(el('p','Could changing the circle make the square more or less likely to be on without the effect going through the triangle?',{class:'guided-definition'}));
     }
     judgement.append(section);app.main.append(judgement);
     title.focus({preventScroll:true});this.display.announce('Statement. '+claim);
