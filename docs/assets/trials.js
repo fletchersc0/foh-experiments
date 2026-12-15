@@ -1,7 +1,7 @@
 import {el,button,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
-import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js';
-import {observationDisplay} from './observation.js';
+import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.9';
+import {observationDisplay} from './observation.js?v=20261215.9';
 
 export const trialStates = new Set(['ready','evidence','query_response','post_response','practice_explanation']);
 
@@ -73,8 +73,8 @@ export class TrialScreen {
   renderEvidence() {
     const {app,saved,evidence}=this;
     if(this.phase()==='main')app.progress('');
-    app.clear('evidence');app.heading('Observations');
-    app.main.append(el('p','Each observation shows all three parts at the same time.',{class:'observation-intro'}));
+    app.clear('evidence');app.heading('Independent readings');
+    app.main.append(el('p','Each row is a separate reading of the same device.',{class:'observation-intro'}));
     this.display=observationDisplay(evidence.module_layout_order);
     for(let i=0;i<saved.rows;i++)this.display.append(evidence.observation_rows[i],false);
     app.main.append(this.display.element);

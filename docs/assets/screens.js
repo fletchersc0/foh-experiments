@@ -35,8 +35,8 @@ const definitions = [
 
 export function helpContent() {
   const node = el('div');
-  node.append(el('h3','Reading the machine'),
-    el('p','Each row records all three lights at the same moment. The positions of the parts give no clues about their connections. Each new problem uses a new machine.'),
+  node.append(el('h3','Reading the table'),
+    el('p','Each row shows all three lights at the same moment. The readings are independent. Nothing carries over between rows. The order of the rows and the positions of the shapes give no clues about the connections. Each new problem uses a new device.'),
     el('h3','What the statements mean'),
     el('p','An arrow points from the part that affects another part to the part it affects. A connection can make the other part more likely or less likely to be on. Its effect can depend on the third part. Other connections can also be present.'));
   const table = el('table',null,{class:'definitions'});

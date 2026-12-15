@@ -1,7 +1,7 @@
 import {el,button} from './response.js';
-import {renderPages,helpContent} from './screens.js?v=20261215.7';
+import {renderPages,helpContent} from './screens.js?v=20261215.9';
 import {Session,studyInfo} from './transport.js?v=20261215.8';
-import {TrialScreen,trialStates} from './trials.js?v=20261215.7';
+import {TrialScreen,trialStates} from './trials.js?v=20261215.9';
 
 class Cancelled extends Error {}
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -49,7 +49,7 @@ class ParticipantApp {
   }
   entry(prefill='',warning='') {
     this.clear('entry');this.progress('');this.heading('Investigating devices with three parts');
-    this.p('You will make observations of various devices, with a light for each part that can be either on or off. You will judge statements made about what these lights mean about how they are connected.');
+    this.p('You will see independent readings from devices with three lights. Each row shows which lights were on or off at the same moment. You will judge statements about how the parts of each device are connected.');
     const info=this.net.info;
     if(info.cohort_id==='engineering')this.p('This is a draft.');
     this.help.hidden=this.exit.hidden=true;
@@ -148,7 +148,7 @@ class ParticipantApp {
     this.p('Both questions are optional. Please leave out names and contact details.');
     const answers=JSON.parse(sessionStorage.getItem(this.pilotDraftKey) || '{}');
     for(const [key,id,prompt] of [
-      ['row_meaning','row-meaning','What does one row in the history represent?'],
+      ['row_meaning','row-meaning','What does one row in the table represent?'],
       ['position_meaning','position-meaning','What, if anything, did the positions of the lights tell you?']
     ]){
       this.main.append(el('label',prompt,{for:id}));

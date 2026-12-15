@@ -1,5 +1,5 @@
 import {button, el} from './response.js';
-import {observationDisplay} from './observation.js';
+import {observationDisplay} from './observation.js?v=20261215.9';
 
 // Older rehearsals retain their original practice materials. Guide only the
 // worked example whose sequence and comparison the tutorial actually describes.
@@ -12,21 +12,21 @@ export function isGuidedExample(checkpoint, evidence) {
     && rows.filter(row => !row.A && row.B).length === 1;
 }
 
-export function recordGuideView(app, step, version = '1.5.0') {
+export function recordGuideView(app, step, version = '1.5.1') {
   app.record('instruction_page_viewed', {page_id:'guided_practice.' + step, page_version:version});
 }
 
 const steps = ['welcome', 'first', 'second', 'watch', 'on', 'off', 'judgement'];
 const captions = {
-  welcome: 'This machine has a circle, a square and a triangle. Each part has a light. Watch what happens when we take a reading.',
-  first: 'Find the square on the machine and in row 1. Its light is off. Each row records all three lights at the same moment.',
-  second: 'The circle has been off both times so far. We haven’t yet seen what the square does when the circle is on.',
-  watch: 'Watch the rest of the readings. Each new row is another reading of this same machine.',
+  welcome: 'This device has three lights, one for each shape. We’ll show you readings from the same device, one row at a time. Each reading is independent. Nothing carries over from one reading to another.',
+  first: 'Each row shows all three lights at the same moment. Look at the square column. In this reading the square was off.',
+  second: 'The circle was off in both readings. The order of the rows gives you no clues about which part affects which.',
+  watch: 'Here are the other readings from this device. All the rows will stay on screen while you decide.',
 };
 const forward = {
-  welcome: ['Take a reading', 'first'],
-  first: ['Take another reading', 'second'],
-  second: ['Watch the remaining readings', 'watch'],
+  welcome: ['Show a reading', 'first'],
+  first: ['Show another reading', 'second'],
+  second: ['Show remaining readings', 'watch'],
   on: ['Compare with circle off', 'off'],
   off: ['Make your judgement', 'judgement'],
 };
@@ -71,7 +71,7 @@ export class GuidedPractice {
     const subset = this.rows.filter(row => row.A === on);
     const count = subset.filter(row => row.B).length;
     const summary = 'In ' + count + ' of these ' + subset.length + ' readings, the square was on.';
-    return on ? 'Look at the highlighted rows. The circle was on every time. ' + summary
+    return on ? 'Look at the highlighted rows. The circle was on in each of these readings. ' + summary
       : 'Now look at the rows where the circle was off. ' + summary
         + ' So the square was on more often when the circle was on, even though their lights sometimes differed.';
   }
