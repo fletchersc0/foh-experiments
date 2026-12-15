@@ -167,6 +167,8 @@ export function renderPages(app, cp) {
       app.heading(isSuspicion?'Your experience':'Optional questions');
       let questions;
       if(isSuspicion)questions=[{id:'suspicion',prompt:'Did you notice anything unusual about the feedback? Please describe it.'}];
+      else if (feedback && ['pilot','engineering'].includes(info.cohort_id))
+        questions=finalQuestions.filter(q=>q.id==='technical_difficulties');
       else questions=feedback ? (cp.questions || []) : finalQuestions;
       app.p(questions.length?'You can leave any question blank.':'You may continue to your completion receipt.');
       const fields=questions.map(q=>{
