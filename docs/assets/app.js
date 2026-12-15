@@ -57,7 +57,7 @@ class ParticipantApp {
     const field=el('input',null,{id:'prolific-id',type:'text',autocomplete:'off',
       autocapitalize:'none',spellcheck:'false','aria-describedby':'id-check'});
     field.value=prefill;
-    const prompt=el('p','We will check whether you have already taken part in either device study.',{id:'id-check'});
+    const prompt=el('p','Check that your 24-character Prolific ID is correct. Use the same ID if you need to resume this study on this device.',{id:'id-check'});
     this.main.append(field,prompt);
     const go=this.next('Continue',async()=>{
       try{
@@ -66,11 +66,7 @@ class ParticipantApp {
         if(['evidence','query_response'].includes(cp.state))await this.restore(false);
         else await this.show(cp);
       }catch(e){
-        if(e.entryStatus==='duplicate')return this.repeat();
         if(e.code==='lease_conflict')return this.otherTab(()=>this.entry(field.value));
-        if(e.entryStatus==='busy' || e.entryStatus==='unavailable'){
-          this.status(e.participantMessage);return;
-        }
         throw e;
       }
     });
@@ -79,17 +75,6 @@ class ParticipantApp {
     field.oninput=()=>{go.disabled=!valid();this.status('');};
     field.onkeydown=e=>{if(e.key==='Enter' && !go.disabled)go.click();};
     this.status(warning);
-  }
-  repeat(){
-    this.closeDialog();this.clear('repeat');this.progress('');this.status('');
-    this.help.hidden=this.exit.hidden=true;
-    this.heading('You have already taken part');
-    this.p('This Prolific ID has already been used in one of these studies.');
-    const url=this.net.info.repeatReturnURL;
-    if(url){
-      this.main.append(el('a','Return to Prolific',{href:url,class:'button',rel:'noreferrer'}));
-      location.replace(url);
-    }
   }
   get running(){return this.net?.lease && this.net?.checkpoint && !['complete','screenout','debrief','eligibility','consent','prolific_id'].includes(this.net.checkpoint.state);}
   usable(){return window.innerWidth>=210 && window.innerHeight>=155;}
@@ -306,7 +291,6 @@ class ParticipantApp {
   }
   fail(error) {
     if(error.code==='lease_conflict')return this.otherTab();
-    if(error.entryStatus==='duplicate')return this.repeat();
     if(error.entryStatus==='missing'){
       this.closeDialog();
       sessionStorage.setItem(this.entryPromptKey,'1');

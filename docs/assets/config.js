@@ -33,7 +33,6 @@ export async function loadStudyInfo(cohort, loadJSON) {
   if (!Object.hasOwn(STUDIES,config.study_id) || config.conditionCount !== STUDIES[config.study_id])
     throw new Error('The configured study or number of allocation slots is invalid.');
   const rehearsal = cohort === 'engineering';
-  const repeatReturnURL=config.repeatReturnURL || 'https://app.prolific.com/submissions/';
   const phase = rehearsal ? 'pilot' : cohort;
   const release = config.cohorts?.[phase];
   if (!release || !copies[phase]) throw new Error('Missing study cohort configuration.');
@@ -52,10 +51,6 @@ export async function loadStudyInfo(cohort, loadJSON) {
       throw new Error('The study’s duration and payment have not been configured.');
     strings.payment_summary = `The study takes about ${release.advertised_duration_minutes} minutes. You will receive ${new Intl.NumberFormat('en-GB',{style:'currency',currency}).format(release.advertised_payment)} for completing it.`;
     strings.compensation_procedure = requireText(release.compensation_procedure,'compensation_procedure');
-    checkHTTPS(config.registryURL,'registryURL');
-    const returnURL=new URL(checkHTTPS(repeatReturnURL,'repeatReturnURL'));
-    if (returnURL.hostname !== 'prolific.com' && !returnURL.hostname.endsWith('.prolific.com'))
-      throw new Error('The repeat return URL must lead to Prolific.');
     checkHTTPS(release.completion_redirect_url, 'completion_redirect_url');
     for (const key of ['screenout_route','technical_failure_route','withdrawal_route']) {
       if (release[key]) checkHTTPS(release[key],key);
@@ -72,7 +67,6 @@ export async function loadStudyInfo(cohort, loadJSON) {
     study_id:config.study_id, cohort_id:cohort, buildVersion:config.buildVersion, participantCopy:copy,
     experimentID:rehearsal ? '' : config.experimentID.trim(),
     linkageExperimentID:rehearsal ? '' : (config.linkageExperimentID?.trim() || config.experimentID.trim()),
-    registryURL:rehearsal ? null : config.registryURL, repeatReturnURL:rehearsal ? null : repeatReturnURL,
     conditionCount:config.conditionCount, conditionOffset:release.conditionOffset, slotMap:release.slotMap,
     allocationRecovery:release.allocationRecovery,
     information_sheet_version:version, consent_text_version:version, approved_debrief_version:version,

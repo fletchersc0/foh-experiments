@@ -1,7 +1,7 @@
 import {loadStudyInfo} from './config.js';
 import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js';
 import {PipeDelivery} from './pipe.js';
-import {normalizeID,participantHash,entryCheck,entryError} from './entry.js';
+import {normalizeID,participantHash,missingID} from './entry.js';
 
 const site = new URL('../', import.meta.url);
 
@@ -120,7 +120,7 @@ export class Session {
     const pid=normalizeID(value), hash=await participantHash(pid);
     await this.claim();
     const key=this.entryKey(hash);
-    let visit=JSON.parse(localStorage.getItem(key) || 'null');
+    const visit=JSON.parse(localStorage.getItem(key) || 'null');
     if(visit){
       const run=await result(this.db.transaction('sessions').objectStore('sessions').get(visit.sid));
       if(run?.entry_hash===hash){
@@ -128,25 +128,15 @@ export class Session {
         if(!run.linked_at && !run.ended_at)sessionStorage.setItem(this.privateIDKey,pid);
         return this.resume();
       }
-      if(run)visit=null;
     }
-    if(!visit){
-      visit={sid:crypto.randomUUID(),visitToken:crypto.randomUUID()};
-      localStorage.setItem(key,JSON.stringify(visit));
-    }
-    const ticket={participantHash:hash,visitToken:visit.visitToken};
-    try{await entryCheck(this.info,ticket,'reserve');}
-    catch(error){
-      if(['duplicate','busy'].includes(error.entryStatus))this.forgetEntry(hash,visit.sid);
-      this.unlock();
-      throw error;
-    }
-    this.attach(visit.sid);
+    const sid=crypto.randomUUID();
+    this.attach(sid);
     sessionStorage.setItem(this.privateIDKey,pid);
-    this.record=createState(this.info,visit.sid);
-    this.record.entry_hash=hash;this.record.entry_ticket=ticket;
+    this.record=createState(this.info,sid);
+    this.record.entry_hash=hash;
     this.eventCount=0;
     await this.persist([]);
+    localStorage.setItem(key,JSON.stringify({sid}));
     return checkpoint(this.record,this.info);
   }
 
@@ -165,15 +155,14 @@ export class Session {
 
   async resume() {
     await this.claim();
-    if(!this.identity)throw entryError('missing');
+    if(!this.identity)throw missingID();
     if(!this.pipe)this.attach(this.identity.session_id);
     await this.reload();
     if(this.terminalReceipt)return this.terminalReceipt;
     const run = this.record;
     if(!run.ended_at && ['eligibility','consent','prolific_id'].includes(run.state)){
-      if(!run.entry_ticket || !sessionStorage.getItem(this.privateIDKey))throw entryError('missing');
-      if(run.entry_consent)return this.apply('step',run.entry_consent);
-      await entryCheck(this.info,run.entry_ticket,'reserve');
+      const pid=sessionStorage.getItem(this.privateIDKey);
+      if(!pid || await participantHash(pid)!==run.entry_hash)throw missingID();
     }
     const previousBuild = run.last_resume_build_version ?? run.build_version;
     if (previousBuild !== this.info.buildVersion) {
@@ -214,36 +203,20 @@ export class Session {
   async apply(route,body) {
     if(route==='current' && this.terminalReceipt)return this.terminalReceipt;
     if(!this.lease)throw Object.assign(new Error('Session is in another tab'),{code:'lease_conflict'});
-    if(this.record.entry_consent && route==='end')await this.apply('step',this.record.entry_consent);
     const prior=this.record.state;
     const live=this.info.cohort_id!=='engineering';
-    const consentVersion=this.record.entry_consent?.consent_text_version ?? this.info.consent_text_version;
+    const consentVersion=this.info.consent_text_version;
     const accepting=prior==='consent' && route==='step' && body?.agreed===true &&
       (!body.from_state || body.from_state===prior) &&
       (live ? body.action==='consent' && body.consent_text_version===consentVersion :
         body.action==='continue_draft');
-    const ticket=this.record.entry_ticket;
     const pid=accepting ? sessionStorage.getItem(this.privateIDKey) : null;
-    if(accepting && (!pid || !ticket))throw entryError('missing');
+    if(accepting && (!pid || await participantHash(pid)!==this.record.entry_hash))throw missingID();
     try {
-      if(accepting){
-        // Persist the agreement first: a reload after an uncertain acknowledgement
-        // retries the identical commit, without registering another participation.
-        this.record.entry_consent={action:body.action,agreed:true,from_state:prior,
-          ...(live?{consent_text_version:body.consent_text_version}:{})};
-        await this.persist([]);
-        await entryCheck(this.info,ticket,'commit');
-      }
       const response=await applyRequest(this.record,route,body,this.ctx);
       const jobs=[];
-      if(accepting){
-        if(live)jobs.push({op:'link',pid,withdrawal_code:this.record.withdrawal_code});
-        delete this.record.entry_consent;
-        delete this.record.entry_ticket;
-      }else if(ticket && this.record.ended_at && !this.record.linked_at){
-        await entryCheck(this.info,ticket,'release');
-        delete this.record.entry_ticket;
-      }
+      // Persist consent and the private ID linkage in one local transaction.
+      if(accepting && live)jobs.push({op:'link',pid,withdrawal_code:this.record.withdrawal_code});
       if(live && this.record.linked_at) {
         const delta=deliveryDelta(this.record,route,body,response);
         if(delta){
@@ -262,10 +235,9 @@ export class Session {
         }
       }
       await this.persist(jobs);
-      if(ticket && !this.record.entry_ticket){
+      if(accepting || (this.record.ended_at && !this.record.linked_at)){
         sessionStorage.removeItem(this.privateIDKey);
-        if(accepting)localStorage.setItem(this.entryKey(this.record.entry_hash),JSON.stringify({sid:this.identity.session_id}));
-        else this.forgetEntry(this.record.entry_hash,this.identity.session_id);
+        if(!accepting)this.forgetEntry(this.record.entry_hash,this.identity.session_id);
       }
       if(jobs.length && !accepting)this.sendOutstanding();
       if(accepting && live){await this.drain(true);this.sendOutstanding();}

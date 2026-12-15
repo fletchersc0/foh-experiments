@@ -259,11 +259,10 @@ async function step(state, info, ctx, b) {
       expect(synthetic === (b.action === 'continue_draft'));
       if (!b.agreed) { finish(state,'screenout'); return; }
       if (!synthetic) {
-        // A registry retry can finish after a deployment. Retain the sheet the participant read.
-        const consentVersion=state.entry_consent?.consent_text_version ?? info.consent_text_version;
+        const consentVersion=info.consent_text_version;
         expect(b.consent_text_version && b.consent_text_version === consentVersion);
         // A previous session may be accepting this release's sheet for the first time.
-        if (consentVersion === info.consent_text_version && !shortened(state)) {
+        if (!shortened(state)) {
           state.preparation_protocol=SHORT_PREPARATION;
           state.preparation_material_version=CURRENT_PRACTICE_VERSION;
         }
