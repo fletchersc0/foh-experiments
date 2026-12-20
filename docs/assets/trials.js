@@ -1,3 +1,4 @@
+import {circleComparison} from './circle-comparison.js?v=20261221.1';
 import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
 import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.11';
@@ -244,20 +245,27 @@ export class TrialScreen {
     const {app}=this;
     const advance = () => app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id});
     if (this.cp.study_id === 'feedback_overhypothesis') {
-      // Give the same instructions for either choice, including after a reload.
-      app.clear('practice_explanation');
-      if (this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
-        app.heading('Practice complete');
-        app.p('Each of the 60 main problems uses a new machine.');
-        app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
-        app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
-      } else {
-        app.heading('Now try one on your own');
-        app.p('Different connections can produce the same readings. Use all eight readings to make your best judgement, then say how sure you are.');
-        if (data.practice_position === 1) recordGuideView(app, 'independent_intro', '2026-12-15.6');
-      }
-      app.next(data.continue_label,advance);
-      return;
+      // Both choices lead to identical hypothetical examples, without a solution.
+      const introduceNext = () => {
+        app.clear('practice_explanation');
+        if (this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
+          app.heading('Practice complete');
+          app.p('Each of the 60 main problems uses a new machine.');
+          app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
+          app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
+        } else {
+          app.heading('Now try one on your own');
+          app.p('Different connections can produce the same readings. Use all eight readings to make your best judgement, then say how sure you are.');
+          if (data.practice_position === 1) recordGuideView(app, 'independent_intro', '2026-12-15.6');
+        }
+        app.next(data.continue_label,advance);
+      };
+      const compare = circleComparison(this, data, () => {
+        this.saved.circleView = 'finished';
+        this.net.save();
+        introduceNext();
+      });
+      return compare && this.saved.circleView !== 'finished' ? compare() : introduceNext();
     }
     const guided = data.practice_position === 1 && (this.saved.guided || Boolean(data.alternative_graph));
     app.clear('practice_explanation');app.heading(guided?'Inside this practice machine':'Practice explanation');
