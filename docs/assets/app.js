@@ -1,6 +1,6 @@
 import {el,button} from './response.js';
 import {renderPages,helpContent} from './screens.js?v=20261215.11';
-import {Session,studyInfo} from './transport.js?v=20261215.10';
+import {Session,studyInfo} from './transport.js?v=20261221.1';
 import {TrialScreen,trialStates} from './trials.js?v=20261221.1';
 
 class Cancelled extends Error {}
@@ -333,6 +333,14 @@ class ParticipantApp {
     }
     const contact=this.net?.info?.technical_support_contact || this.net?.info?.research_contacts;
     const cp=this.net.checkpoint;
+    if(error.code==='ROSTER_FULL' && cp?.state==='preparation_complete'){
+      this.clear('technical_hold');this.progress('');this.heading('All places have been filled');
+      this.help.hidden=this.exit.hidden=true;
+      this.p('Thank you for completing the practice. All places for the main problems have now been assigned.');
+      this.p('Please read the study explanation, then return your submission on Prolific and message the research team about partial payment for your time.');
+      this.next('Read the study explanation',()=>this.move('end',{reason:'technical'}));
+      return;
+    }
     if(cp?.state==='complete' && cp.reason==='completed' && cp.cohort_id!=='engineering') {
       this.clear('technical_hold');this.progress('');this.heading('Saving interrupted');
       this.help.hidden=this.exit.hidden=true;

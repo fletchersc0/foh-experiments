@@ -2,6 +2,8 @@
 // receives immutable records, so reloads and network retries reuse the same names.
 const API = 'https://pipe.jspsych.org/api/';
 const MAX_REQUEST_MS = 18_000;
+// The complete event history can exceed 2 MB, even with batched slider checkpoints.
+const FINAL_UPLOAD_MS = 60_000;
 const KEY = /^[a-zA-Z0-9_.-]{1,100}$/;
 const encoder = new TextEncoder();
 
@@ -41,11 +43,11 @@ class PipeError extends Error {
   }
 }
 
-async function post(endpoint, payload) {
+async function post(endpoint, payload, timeoutMs = MAX_REQUEST_MS) {
   const response = await fetch(API + endpoint + '/', {
     method:'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
     headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload),
-    signal:AbortSignal.timeout(MAX_REQUEST_MS)
+    signal:AbortSignal.timeout(timeoutMs)
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result || (result.error && response.status !== 202)) {
@@ -146,9 +148,12 @@ export class PipeDelivery {
       }
       const rotated = (counter - offset + total) % total;
       const map = this.info.slotMap;
+      if (Array.isArray(map) && map.length && rotated >= map.length) {
+        throw Object.assign(new Error('All configured places in this recruitment wave have been assigned.'), {code:'ROSTER_FULL'});
+      }
       const slot = Array.isArray(map) && map.length ? map[rotated] : 1 + rotated % count;
       if (!Number.isSafeInteger(slot) || slot < 1 || slot > count) {
-        throw new Error('All configured places in this recruitment wave have been assigned. Contact the researcher through Prolific.');
+        throw new Error('Invalid allocation slot in the study settings.');
       }
       this.store.assignment = {slot,count,counter,offset,source:'datapipe'};
       this.persist();
@@ -188,7 +193,7 @@ export class PipeDelivery {
       if (stagedSession) request.sessionId = stagedSession;
       let result;
       try {
-        result = await post('data',request);
+        result = await post('data',request,kind === 'final' ? FINAL_UPLOAD_MS : MAX_REQUEST_MS);
       } catch (error) {
         if (!retrying || !['FILE_EXISTS','OSF_FILE_EXISTS'].includes(error.code)) throw error;
         // DataPipe reserves even interrupted filenames for up to 15 minutes. A
