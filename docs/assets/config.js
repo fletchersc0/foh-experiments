@@ -78,6 +78,8 @@ export async function loadStudyInfo(cohort, loadJSON) {
     advertised_payment:rehearsal ? null : release.advertised_payment,
     payment_currency:release.payment_currency, compensation_procedure:strings.compensation_procedure,
     completion_redirect_url:rehearsal ? null : release.completion_redirect_url,
+    no_consent_route:rehearsal || !release.no_consent_route ? null : checkHTTPS(release.no_consent_route),
+    incompatible_device_route:rehearsal || !release.incompatible_device_route ? null : checkHTTPS(release.incompatible_device_route),
     screenout_route:rehearsal ? null : release.screenout_route || manualReturn,
     technical_failure_route:rehearsal ? null : release.technical_failure_route || manualReturn,
     withdrawal_route:rehearsal ? null : release.withdrawal_route || manualReturn

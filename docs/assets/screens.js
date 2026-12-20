@@ -77,6 +77,15 @@ export function renderPages(app, cp) {
       app.main.append(list);
       const answers = Object.fromEntries(items.map(([name]) => [name, true]));
       const confirm = go('I meet all of these requirements', () => step('eligibility', {answers}));
+      // Prolific applies the demographic filters. Let people decline without
+      // asking them to disclose which personal requirement they cannot confirm.
+      if (info.no_consent_route && info.incompatible_device_route) {
+        confirm.parentNode.append(
+          button('I cannot confirm and decline to take part', () => app.act(() => step('decline_entry'))),
+          button('I am using an incompatible device', () => app.act(() => step('decline_entry',{incompatible_device:true})))
+        );
+        return;
+      }
       confirm.parentNode.append(button('I do not meet all of these requirements', () => app.act(() => {
         app.clear('eligibility');
         app.heading('Which requirements do you not meet?');
@@ -203,6 +212,16 @@ export function renderPages(app, cp) {
     case 'complete':
     case 'screenout': {
       const done=cp.state==='complete';
+      if (!done && cp.completion_route &&
+          [info.no_consent_route,info.incompatible_device_route].includes(cp.completion_route)) {
+        app.heading('Session ended');
+        app.p(cp.completion_route === info.incompatible_device_route
+          ? 'This study requires a desktop or laptop computer.'
+          : 'You have chosen not to take part.');
+        app.p('Please return to Prolific and follow the instructions to return your submission.');
+        app.main.append(el('a','Return to Prolific',{class:'button',href:cp.completion_route,rel:'noreferrer'}));
+        return;
+      }
       app.heading(done && cp.reason==='completed'?'Participation complete':'Session ended');
       app.paragraphs(cp.intro?.paragraphs || cp.message || (done && cp.reason==='completed'?'Thank you. Your responses have been saved. Follow the instructions below to complete your participation.':'Thank you for your time. This session has ended.'));
       if(cp.debrief){

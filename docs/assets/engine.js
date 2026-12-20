@@ -174,7 +174,9 @@ export function checkpoint(state, info) {
   if (['complete','screenout'].includes(state.state)) {
     const key = {completed:'completion_redirect_url',screenout:'screenout_route',technical:'technical_failure_route',
       expired:'technical_failure_route'}[state.reason] ?? 'withdrawal_route';
-    Object.assign(cp,{reason:state.reason,completion_receipt:state.session_id,completion_route:info[key] ?? null,
+    const beforeConsent = state.state === 'screenout' && !state.linked_at;
+    const exitURL = beforeConsent && (state.incompatible_device ? info.incompatible_device_route : info.no_consent_route);
+    Object.assign(cp,{reason:state.reason,completion_receipt:state.session_id,completion_route:exitURL || info[key] || null,
       withdrawal_code:state.linked_at ? state.withdrawal_code : null});
   }
   return cp;
@@ -243,6 +245,12 @@ async function step(state, info, ctx, b) {
   if (b.action === 'answer' && state.quiz_attempts.some(a => a.attempt_id === b.attempt_id)) return;
   if (b.from_state && b.from_state !== state.state) return;
   switch (b.action) {
+    case 'decline_entry': {
+      expect(state.state === 'eligibility' && info.no_consent_route && info.incompatible_device_route);
+      state.incompatible_device = b.incompatible_device === true;
+      finish(state,'screenout');
+      return;
+    }
     case 'eligibility': {
       expect(state.state === 'eligibility');
       const fields=['adult','english','desktop'];
@@ -486,7 +494,9 @@ export async function applyRequest(state, route, body = {}, ctx) {
     case 'end':
       expect(['early_exit','withdrawn','technical','completed'].includes(body.reason),400);
       if (body.reason==='completed') expect(state.state===(feedback(state)?'final_questions':'debrief'));
-      if (!state.ended_at) finish(state,body.reason);
+      if (!state.ended_at && !state.linked_at && info.no_consent_route && body.reason==='withdrawn') {
+        finish(state,'screenout');
+      } else if (!state.ended_at) finish(state,body.reason);
       break;
     default: expect(false,404);
   }
