@@ -1,65 +1,180 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DataPipe connection check</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://pipe.jspsych.org https://*.firebaseio.com https://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+<title>Feedback study · Closed release checks</title>
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#172033}
-button{font:inherit;padding:10px 18px;cursor:pointer}button:disabled{cursor:default}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:18px;border-radius:8px}
+:root{font:17px/1.55 system-ui,sans-serif;color-scheme:light dark}
+body{margin:clamp(1rem,6vw,4rem) auto;max-width:40rem;padding-inline:1.25rem}
+small{font-weight:600;letter-spacing:.025em}
+h1{line-height:1.15;font-weight:650;margin:1rem 0}
+section{margin:1.4rem 0;padding:1.1rem 0;border-top:1px solid #8888}
+h2{font-size:1.1rem;margin:0 0 .7rem}
+p{margin:0 0 .8rem}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;background:#16613d;color:white;padding:.66rem .95rem;cursor:pointer}
+button:disabled{background:#757575;cursor:default}
+output{display:block;white-space:pre-wrap;font-variant-numeric:tabular-nums;margin-top:1rem}
 </style>
-<h1>DataPipe connection check</h1>
-<p>Researcher utility. This writes one synthetic checkpoint and one labelled test result through this task's saving code. It does not request a participant allocation or change whether pilot or main recruitment is open.</p>
-<p id="configuration">Loading configuration…</p>
-<button id="run" disabled>Send one synthetic connection test</button>
-<pre id="result" aria-live="polite">No test has been sent.</pre>
+</head>
+<body>
+<main>
+<small>Feedback · 21 December 2026 · Build 4</small>
+<h1>Closed release checks</h1>
+<p>For the research team. This page never assigns a place, starts a participant session or changes recruitment.</p>
+<section>
+<h2>1. Check the deployment</h2>
+<p>Compare the published task files with the tested release. This step reads static files only.</p>
+<button id="check" type="button">Check deployed files</button>
+<output id="files" aria-live="polite">Awaiting check.</output>
+</section>
+<section>
+<h2>2. Test storage</h2>
+<p>Send one synthetic checkpoint and a 1.3 MB synthetic final to coded storage. Send one small synthetic test to restricted storage. All test records are labelled connection-test. They contain no participant details or responses.</p>
+<button id="send" type="button" disabled>Send synthetic storage tests</button>
+<output id="receipts" aria-live="polite">No tests sent.</output>
+</section>
+</main>
 <script type="module">
-import {PipeDelivery} from './assets/pipe.js';
-const configuration = document.querySelector('#configuration');
-const button = document.querySelector('#run');
-const output = document.querySelector('#result');
-try {
-  const response = await fetch('./site-config.json', {cache:'no-store'});
-  if (!response.ok) throw new Error('Could not load the study configuration.');
-  const config = await response.json();
-  if (!config.experimentID) throw new Error('The DataPipe experiment ID has not been configured.');
-  if (config.cohorts?.pilot?.open || config.cohorts?.main?.open) {
-    throw new Error('This setup check is available only while both recruitment cohorts are closed.');
-  }
-  configuration.textContent = `${config.study_id} → DataPipe ${config.experimentID}. Pilot and main recruitment are closed.`;
-  button.disabled = false;
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    const sessionId = 'connection-test-' + crypto.randomUUID();
-    const record = {
-      synthetic_test:true,
-      purpose:'DataPipe connection verification; exclude from participant analyses',
-      study_id:config.study_id,
-      created_at:new Date().toISOString(),
-      marker:sessionId,
-      participant_allocation_requested:false
-    };
-    const report = {study:config.study_id,experiment_id:config.experimentID,session_id:sessionId};
-    const show = () => { output.textContent = JSON.stringify(report,null,2); };
-    try {
-      const delivery = new PipeDelivery({...config,cohort_id:'pilot'},sessionId);
-      report.status = 'Sending synthetic checkpoint'; show();
-      report.checkpoint = await delivery.checkpoint('connection-test',record);
-      report.status = 'Sending final synthetic test record'; show();
-      report.final = await delivery.finish(record);
-      report.status = report.final.status === 'stored' ? 'Stored: verify this filename and marker in Google Drive.' : 'Queued: verify delivery in DataPipe before retrying.';
-      report.expected_record = record;
-      show();
-      delivery.cleanup();
-    } catch(error) {
-      report.status = 'Check failed. Inspect the result before trying again.';
-      report.error = error.message;
-      show();
-    }
-  }, {once:true});
-} catch(error) {
-  configuration.textContent = error.message;
-  output.textContent = 'No test has been sent.';
+const pinned={
+  "assets/app.js": "bd188ec057f59eed855b2e5c75b0caa023a102f8a3531f17911435f20445318d",
+  "assets/circle-comparison.js": "e1f812f01de4ca670b63e27cf2edaf340544ce6600a11ddd66a3735c62bbc3b2",
+  "assets/config.js": "c57fa72b29e57273ba04ae98891b5a1c54d1395cd3e855c12db8c59650e4c819",
+  "assets/engine.js": "d654fe2dc98b6e515dc1a5f73bf3fb5c0f76cdcd091d588eed7fc927ff1e65d1",
+  "assets/entry.js": "6892fba347452e992664f13e4f9d1b1525d95baf0d9fed8df7565e3b023bf631",
+  "assets/observation.js": "0fe2acd4fc4f8692c7b32802299591f1f1950b8dd451d21411905bb068b82c4e",
+  "assets/pipe.js": "cbd9a54739df08ce3fba7ea02ab623bc13d6dda4cc9d788185c0b59720e7e52a",
+  "assets/response.js": "8fedf59482a116a3954e85dc356dd122c41861807fa6857ad6e899f2d3553135",
+  "assets/roster.js": "5b5e503241a32f8d00e9fa89fbd4e4ee6c2b214cb9993a343ae4e9f2e6a58b70",
+  "assets/screens.js": "978c9fe03d3c5001ce622ab6e9029eed101eafe1e4e79240481657027fdca653",
+  "assets/shapes.js": "ae84e419c409c7a76f3d1cb92e3cb73b7ea66566f2b3a44104b3a997df3a1311",
+  "assets/styles.css": "6006bc04a0a488f5665d3c0a71541495b1b7ea837870d8064f899621e134a634",
+  "assets/transport.js": "5aca777154a1f87d5b5568064263c52480c5c23b4a8e2a962ce42cc1d920a5d6",
+  "assets/trials.js": "32734a428898cc984d45e52de6c194fe161c70ddde61ddf245789afe93e6cd00",
+  "assets/tutorial.js": "13d86b3c2b50483976e5098324d7f6c71f23b31769035e857518001c22bd86eb",
+  "materials/common.json": "51d50be3f1c3dc865d8847a95be8a6c1e3caefff2817d3c1acc9a3e08bf7b0be",
+  "materials/main/1.json": "f5de973ad3b5d3deb461534548c615359a069cd10521c48bdb1d7076bb781557",
+  "materials/main/10.json": "4a14b8f9fb4b3fc249f349503d9db54b256618fa5bfdfe0c9fc935c16dcd685e",
+  "materials/main/11.json": "2b9dc45e7e68b647f50285c824ed6e1af5e3770b10ab0dfcf6c7da375c3829f1",
+  "materials/main/12.json": "a798ce61b62ecb63bf2be06fe31281c5097fdf3ef12edfdb37a9a58465c91713",
+  "materials/main/13.json": "332f9be602ca1b16a9d7688e1a06be2f40fc9699e3677b80bdf06871029ecff9",
+  "materials/main/14.json": "c0ebdb1666aadc06380a2a99866d6e300ac6a6e822347508b9cf90839caf5117",
+  "materials/main/15.json": "eb1d2f4b62393fad15f38d2db9ffe89e939ffde4bea88582f4447f000a3098dc",
+  "materials/main/16.json": "a9829d55485a676e13524dcb35b0c5c31f230926fe71b42d51116485cfe34cce",
+  "materials/main/2.json": "7336e4d6dcd18d456f291be62d37bd19aae48501682bba894db2c3010475f838",
+  "materials/main/3.json": "21e9d6ff6efe3f8325629c9b760ea6d7589040f0cfef3653f7ae857d446bdc60",
+  "materials/main/4.json": "33392697850decdb625aca9fee27cf4a1a99e473790ad276779fef61300164a9",
+  "materials/main/5.json": "be5a3a0562bfb09ca0979c2bb8612436e02f0dc08613479d36b28a85cd052659",
+  "materials/main/6.json": "4ceb93a0cb5276e6a018e795e4618cc4565b7f6a1538516bcfe6d5ebb512b80b",
+  "materials/main/7.json": "abb521b7b2cc2b631bfe5ae621a89e0ca8e2ce615173f418bb6a2f2bc6611470",
+  "materials/main/8.json": "e0e89fa1a929e593e55cfaa41b8b142d516a4ee7f681e1197f4a27fa8fb19e7e",
+  "materials/main/9.json": "44e11e7dc64bd9c3990dcfa8c72f273d0bc04cf67fa9fe24c9281449e1f878cb",
+  "study-copy.json": "ee3675abc8e14921e0362ea630c52049e35ce53a77a41011ca4a5743735031c1"
+};
+const siteHash='60dab2a4c36f7c721909224adfe665f75eed2d834c60966a596708697f49c832';
+const el=id=>document.getElementById(id);
+const verify=el('check'), send=el('send'), report=el('files'), receipts=el('receipts');
+const fail=()=>{throw Error('Check failed')};
+const require=x=>{if(!x)fail()};
+const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
+const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?
+  Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+async function getFile(name){
+  const r=await fetch('./'+name,{mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+  require(r.ok);
+  return r;
 }
+async function closed(){
+  const cfg=await (await getFile('site-config.json')).json();
+  const clean=structuredClone(cfg);
+  require(cfg.buildVersion==='pages-2026-12-21.4' && cfg.cohorts.pilot.open===false && cfg.cohorts.main.open===false);
+  const destinations=[cfg.experimentID,cfg.linkageExperimentID];
+  clean.experimentID=clean.linkageExperimentID='';
+  const paths=['completion_redirect_url','no_consent_route','incompatible_device_route'];
+  const routes=paths.map(k=>cfg.cohorts.main[k]);
+  for(const k of paths)clean.cohorts.main[k]=null;
+  require(await sha(new TextEncoder().encode(stable(clean)))===siteHash);
+  const pathsOK=routes.every(x=>typeof x==='string' && /^https:\/\/app\.prolific\.com\/submissions\/complete\?cc=[A-Za-z0-9_-]{4,40}$/.test(x)) && new Set(routes).size===3;
+  const storageOK=destinations.every(x=>typeof x==='string' && /^[A-Za-z0-9_-]{5,64}$/.test(x)) && new Set(destinations).size===2;
+  return {cfg,pathsOK,storageOK};
+}
+async function asset(path){
+  const name=path==='assets/pipe.js'?path+'?v=20261221.4':path;
+  require(await sha(await (await getFile(name)).arrayBuffer())===pinned[path]);
+}
+let fingerprint=null;
+const allowed=()=>window.self===window.top && location.origin==='https://fletchersc0.github.io' &&
+  location.pathname==='/foh-experiments/connection-check.html' && !location.search && !location.hash;
+verify.addEventListener('click',async e=>{
+  if(!e.isTrusted||verify.disabled)return;
+  verify.disabled=true;
+  send.disabled=true;
+  fingerprint=null;
+  report.textContent='Checking the closed configuration and static files…';
+  try{
+    require(allowed());
+    const {cfg,pathsOK,storageOK}=await closed();
+    const paths=Object.keys(pinned), failed=[];
+    for(let i=0;i<paths.length;i+=6) {
+      const chunk=paths.slice(i,i+6);
+      const results=await Promise.allSettled(chunk.map(asset));
+      results.forEach((r,j)=>{if(r.status!=='fulfilled')failed.push(chunk[j])});
+    }
+    report.textContent='Both routes closed. 16 planned places, 50 problems, 33 minutes, £4.50.\n'+
+      (paths.length-failed.length)+' of '+paths.length+' static files matched. Entry pages were skipped.\n'+
+      (pathsOK?'Three distinct return paths configured.':'Check return paths.')+'\n'+
+      (storageOK?'Two distinct storage destinations configured.':'Check both storage destinations.')+
+      (failed.length?'\nFiles to investigate\n'+failed.join('\n'):'');
+    if(!failed.length && storageOK && pathsOK) {
+      fingerprint=stable(cfg);
+      send.disabled=false;
+    }
+  }catch {
+    report.textContent='Could not verify the closed build and configuration. Storage checks are disabled.';
+  }finally{
+    verify.disabled=false;
+  }
+});
+send.addEventListener('click',async e=>{
+  if(!e.isTrusted || send.disabled || !fingerprint)return;
+  send.disabled=true;
+  verify.disabled=true;
+  const lines=[];
+  const show=x=>{receipts.textContent=[...lines,x].join('\n')};
+  let started=false;
+  try{
+    show('Rechecking the closed release…');
+    require(allowed());
+    const {cfg,storageOK,pathsOK}=await closed();
+    require(storageOK && pathsOK && fingerprint===stable(cfg));
+    await asset('assets/pipe.js');
+    const {PipeDelivery}=await import('./assets/pipe.js?v=20261221.4');
+    const info={study_id:cfg.study_id,cohort_id:'main',experimentID:cfg.experimentID,linkageExperimentID:cfg.linkageExperimentID};
+    const mark=()=>new PipeDelivery(info,'connection-test-'+crypto.randomUUID());
+    const coded=mark(), restricted=mark();
+    const base={synthetic_test:true,purpose:'connection-test',exclude_from_analysis:true,build:cfg.buildVersion};
+    const record=kind=>({...base,test_kind:kind});
+    const run=async(label,operation)=>{
+      require(stable((await closed()).cfg)===fingerprint);
+      show(label+' in progress…');
+      const start=performance.now();
+      started=true;
+      const {status}=await operation();
+      require(['staged','stored','queued'].includes(status));
+      lines.push(label+' · '+status+' · '+((performance.now()-start)/1000).toFixed(1)+' seconds');
+    };
+    await run('Restricted test',()=>restricted.savePrivate('connection-test',record('restricted')));
+    restricted.cleanup();
+    await run('Coded checkpoint',()=>coded.checkpoint('connection-test',record('checkpoint')));
+    await run('Coded final',()=>coded.finish({...record('large-final'),padding:'X'.repeat(1300000)}));
+    coded.cleanup();
+    show('Verify the two test destinations in Drive. A staged checkpoint may be removed when the final arrives. A queued upload still needs confirmation.');
+  }catch{
+    show(started?'Delivery could not be confirmed. Check storage before trying again.':'Storage test blocked. No records sent.');
+  }
+});
 </script>
+</body>
 </html>
