@@ -1,7 +1,7 @@
 import {button, el} from './response.js';
 import {graphFigure} from './shapes.js';
-import {observationDisplay} from './observation.js?v=20261215.9';
-import {isGuidedExample, recordGuideView} from './tutorial.js?v=20261215.11';
+import {observationDisplay} from './observation.js?v=20261221.4';
+import {isGuidedExample, recordGuideView} from './tutorial.js?v=20261221.4';
 
 // Revisit the committed guided problem, including after a reload. There are
 // no new observations, answers or feedback events during this comparison.

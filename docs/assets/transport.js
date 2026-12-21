@@ -1,6 +1,6 @@
-import {loadStudyInfo} from './config.js?v=20261221.2';
-import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261221.2';
-import {PipeDelivery} from './pipe.js?v=20261221.1';
+import {loadStudyInfo,checkWave} from './config.js?v=20261221.4';
+import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261221.4';
+import {PipeDelivery} from './pipe.js?v=20261221.4';
 import {normalizeID,participantHash,missingID} from './entry.js';
 
 const site = new URL('../', import.meta.url);
@@ -12,8 +12,16 @@ export async function loadJSON(path) {
   return response.json();
 }
 
-export function studyInfo() {
-  return loadStudyInfo(document.documentElement.dataset.cohort,loadJSON);
+export async function studyInfo() {
+  const info = await loadStudyInfo(document.documentElement.dataset.cohort,loadJSON);
+  if (info.cohort_id === 'engineering' && info.study_id === 'feedback_overhypothesis') {
+    if (!['127.0.0.1','localhost','[::1]'].includes(location.hostname))
+      throw new Error('The study preview is available locally only.');
+    const slot = Number(new URL(location.href).searchParams.get('slot') ?? 1);
+    if (!Number.isSafeInteger(slot) || slot < 1 || slot > 512) throw new Error('Invalid preview slot.');
+    info.previewSlot = slot;
+  }
+  return info;
 }
 
 export class VisibleClock {
@@ -55,6 +63,9 @@ export class Session {
     this.info=info;
     this.pageId=crypto.randomUUID();
     this.scope='pages-device-study:'+site.pathname+':'+info.study_id+':'+info.cohort_id;
+    // A rehearsal or a previous 60-problem build must never resume into the new main protocol.
+    if (info.study_id==='feedback_overhypothesis' && info.cohort_id!=='pilot')
+      this.scope+=':feedback-main-50-v1'+(info.previewSlot ? ':'+info.previewSlot : '');
     // One local session can resume after a closed tab. A completed return page
     // is retained only in that tab until it is closed or a new run is started.
     const sid=sessionStorage.getItem(this.scope+':this-tab');
@@ -96,7 +107,10 @@ export class Session {
     this.pipe=new PipeDelivery(this.info,sid);
     this.data=JSON.parse(localStorage.getItem(this.journalKey) || 'null') || emptyJournal();
     this.clock=new VisibleClock(this.data.active);
-    this.ctx={info:this.info,sessionId:sid,loadJSON,allocateSlot:count=>this.pipe.allocateSlot(count),
+    this.ctx={info:this.info,sessionId:sid,loadJSON,allocateSlot:async count=>{
+      if (!this.pipe.store.assignment) await checkWave(this.info,loadJSON);
+      return this.pipe.allocateSlot(count);
+    },
       allocationReceipt:()=>this.pipe.allocationReceipt};
   }
   get journalKey(){return this.scope+':journal:'+this.identity.session_id;}

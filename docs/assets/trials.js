@@ -1,8 +1,8 @@
-import {circleComparison} from './circle-comparison.js?v=20261221.1';
+import {circleComparison} from './circle-comparison.js?v=20261221.4';
 import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
-import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.11';
-import {observationDisplay} from './observation.js?v=20261215.9';
+import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261221.4';
+import {observationDisplay} from './observation.js?v=20261221.4';
 
 export const trialStates = new Set(['ready','evidence','query_response','post_response','practice_explanation']);
 
@@ -250,8 +250,14 @@ export class TrialScreen {
         app.clear('practice_explanation');
         if (this.cp.preparation_protocol === 'guided-independent-v1' && data.practice_position === 2) {
           app.heading('Practice complete');
-          app.p('Each of the 60 main problems uses a new machine.');
-          app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
+          if (this.cp.cohort_id==='pilot') {
+            app.p('Each of the 60 main problems uses a new machine.');
+            app.p('On some main problems, you will receive feedback after you submit your answer and confidence.');
+          } else {
+            app.p('Each of the 50 main problems uses a new machine. Part 1 has 20 problems. Part 2 has 30.');
+            app.p('You may see feedback after your answer and confidence rating in Part 1. You will work without feedback in Part 2.');
+            app.p('You can take a break after problems 10, 20, 30 and 40.');
+          }
           app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
         } else {
           app.heading('Now try one on your own');

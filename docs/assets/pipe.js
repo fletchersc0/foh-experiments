@@ -105,9 +105,11 @@ export class PipeDelivery {
       if (previous?.slot && previous.count === count) return previous.slot;
       if (previous?.slot) throw new Error('The roster changed during this session.');
       if (!this.live) {
-        this.store.assignment = {slot:1,count,source:'engineering'};
+        const slot = this.info.previewSlot ?? 1;
+        if (!Number.isInteger(slot) || slot < 1 || slot > count) throw new Error('Unknown preview slot.');
+        this.store.assignment = {slot,count,source:'engineering'};
         this.persist();
-        return 1;
+        return slot;
       }
       const total = this.info.conditionCount;
       const offset = this.info.conditionOffset ?? 0;
@@ -146,9 +148,11 @@ export class PipeDelivery {
         this.store.assignment = {requested:true,count,received:counter};
         this.persist();
       }
-      const rotated = (counter - offset + total) % total;
+      // The two Feedback waves use disjoint windows. Never wrap within a wave.
+      const fixed = this.study === 'feedback_overhypothesis' && this.cohort === 'main';
+      const rotated = fixed ? counter - offset : (counter - offset + total) % total;
       const map = this.info.slotMap;
-      if (Array.isArray(map) && map.length && rotated >= map.length) {
+      if ((fixed && (!Array.isArray(map) || !map.length || rotated < 0)) || (Array.isArray(map) && map.length && rotated >= map.length)) {
         throw Object.assign(new Error('All configured places in this recruitment wave have been assigned.'), {code:'ROSTER_FULL'});
       }
       const slot = Array.isArray(map) && map.length ? map[rotated] : 1 + rotated % count;

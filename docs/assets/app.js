@@ -1,7 +1,7 @@
 import {el,button} from './response.js';
-import {renderPages,helpContent} from './screens.js?v=20261221.2';
-import {Session,studyInfo} from './transport.js?v=20261221.2';
-import {TrialScreen,trialStates} from './trials.js?v=20261221.1';
+import {renderPages,helpContent} from './screens.js?v=20261221.4';
+import {Session,studyInfo} from './transport.js?v=20261221.4';
+import {TrialScreen,trialStates} from './trials.js?v=20261221.4';
 
 class Cancelled extends Error {}
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -51,6 +51,17 @@ class ParticipantApp {
     this.clear('entry');this.progress('');this.heading('Investigating devices with three parts');
     this.p('You will see independent readings from devices with three lights. Each row shows which lights were on or off at the same moment. You will judge statements about how the parts of each device are connected.');
     const info=this.net.info;
+    if(info.previewSlot) {
+      this.p('Local preview · Assignment '+info.previewSlot+' of 512. No answers will be uploaded. Use fictional responses only.');
+      this.help.hidden=this.exit.hidden=true;
+      this.next('Start preview',async()=>{
+        const cp=await this.net.open('preview'+String(info.previewSlot).padStart(17,'0'));
+        sessionStorage.removeItem(this.entryPromptKey);
+        if(['evidence','query_response'].includes(cp.state))await this.restore(false);
+        else await this.show(cp);
+      });
+      return;
+    }
     if(info.cohort_id==='engineering')this.p('This is a draft.');
     this.help.hidden=this.exit.hidden=true;
     this.main.append(el('label','Prolific ID',{for:'prolific-id'}));
@@ -334,9 +345,9 @@ class ParticipantApp {
     const contact=this.net?.info?.technical_support_contact || this.net?.info?.research_contacts;
     const cp=this.net.checkpoint;
     if(error.code==='ROSTER_FULL' && cp?.state==='preparation_complete'){
-      this.clear('technical_hold');this.progress('');this.heading('All places have been filled');
+      this.clear('technical_hold');this.progress('');this.heading('This recruitment wave is closed');
       this.help.hidden=this.exit.hidden=true;
-      this.p('Thank you for completing the practice. All places for the main problems have now been assigned.');
+      this.p('Thank you for completing the practice. There are no more places available in this wave.');
       this.p('Please read the study explanation, then return your submission on Prolific and message the research team about partial payment for your time.');
       this.next('Read the study explanation',()=>this.move('end',{reason:'technical'}));
       return;

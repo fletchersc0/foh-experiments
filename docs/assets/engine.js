@@ -2,7 +2,15 @@
 // The transport durably commits the state and any delivery deltas together.
 const SHORT_PREPARATION = 'guided-independent-v1';
 const shortened = state => state.preparation_protocol === SHORT_PREPARATION;
-const CURRENT_PRACTICE_VERSION = '1.7.4';
+import {COMMON_DIGEST,ASSIGNMENT_DIGESTS} from './roster.js?v=20261221.4';
+const CURRENT_PRACTICE_VERSION = '1.8.0';
+const mainDesign = state => feedback(state) && state.cohort_id !== 'pilot';
+const preparationVersion = state => mainDesign(state) ? CURRENT_PRACTICE_VERSION : '1.7.4';
+async function verifyMainCommon(state,common) {
+  if (!mainDesign(state)) return;
+  expect(common.material_version === CURRENT_PRACTICE_VERSION && common.counts?.main === 512 &&
+    await hash(common) === COMMON_DIGEST,422,'The study materials have changed. Please reload the study.');
+}
 function rowIntervalMs(state) {
   return (state.material_version ?? '0').localeCompare('1.7.4','en',{numeric:true}) >= 0 ? 750 : 1000;
 }
@@ -11,7 +19,7 @@ function practiceMaterials(state) {
   // Sessions created with the original two-problem protocol have no material version.
   const version = state.preparation_material_version ?? '1.7.0';
   if (version === CURRENT_PRACTICE_VERSION) return 'materials/common.json';
-  expect(['1.7.0','1.7.1','1.7.2','1.7.3'].includes(version), 422, 'Unknown practice material version.');
+  expect(['1.7.0','1.7.1','1.7.2','1.7.3','1.7.4'].includes(version), 422, 'Unknown practice material version.');
   return 'materials/legacy-preparation-' + version + '.json';
 }
 const SCALE = 'choice_confidence_percent_50_100_v1';
@@ -52,9 +60,10 @@ export function createState(info, sessionId = uuid()) {
     module_layout_order:shuffle(['A','B','C']), choice_button_order:shuffle([0,1]),
     state:'eligibility', phase:null, position:null, status:'preparing', eligibility_answers:null,
     quiz_index:0, correction:null, questions:[], quiz_attempts:[], transitions:null,
-    preparation_protocol:SHORT_PREPARATION, preparation_material_version:CURRENT_PRACTICE_VERSION,
+    preparation_protocol:SHORT_PREPARATION, preparation_material_version:preparationVersion(info),
     practice_started:null, practice_finished:null, pilot_display_questions:null,
     practice:[], main:[], allocation_slot:null, assignment:null,
+    entry_offset:info.conditionOffset ?? null,
     events:[], audit:[], delivery_cursor:0, delivery_audit_cursor:0,
   };
 }
@@ -184,7 +193,11 @@ export function checkpoint(state, info) {
 
 function finish(state, reason) {
   if (state.ended_at) return;
-  if (reason === 'completed') expect(state.assignment && state.main.every(t => t.advanced_at));
+  if (reason === 'completed') {
+    expect(state.assignment && state.main.every(t => t.advanced_at));
+    if (mainDesign(state)) expect(state.main.length===50 && state.position===50 &&
+      state.main.every(t=>t.commit && t.receipt && t.rows_seen===8 && t.interval_ms>=1499.5));
+  }
   state.ended_at = now(); state.reason = reason; state.status = reason;
   state.state = reason === 'screenout' ? 'screenout' : reason === 'completed' ? 'complete' : 'debrief';
   audit(state,'session_ended',{reason});
@@ -272,13 +285,13 @@ async function step(state, info, ctx, b) {
         // A previous session may be accepting this release's sheet for the first time.
         if (!shortened(state)) {
           state.preparation_protocol=SHORT_PREPARATION;
-          state.preparation_material_version=CURRENT_PRACTICE_VERSION;
+          state.preparation_material_version=preparationVersion(state);
         }
         state.information_sheet_version=consentVersion;
         state.consent_version=consentVersion; state.consented_at=now();
       } else if (!shortened(state)) {
         state.preparation_protocol=SHORT_PREPARATION;
-        state.preparation_material_version=CURRENT_PRACTICE_VERSION;
+        state.preparation_material_version=preparationVersion(state);
       }
       state.linked_at=now(); state.state='practice_intro'; return;
     }
@@ -311,7 +324,7 @@ async function step(state, info, ctx, b) {
       switch (state.state) {
         case 'comprehension': expect(state.correction); state.correction=null; return;
         case 'part_intro': state.state='ready'; return;
-        case 'break': state.state=feedback(state) && [21,51].includes(state.position) ? 'part_intro' : 'ready'; return;
+        case 'break': state.state=feedback(state) && (state.position===21 || (!mainDesign(state) && state.position===51)) ? 'part_intro' : 'ready'; return;
         case 'suspicion': state.state='debrief'; return;
         case 'final_questions':
           if (feedback(state)) finish(state,'completed'); else state.state='debrief'; return;
@@ -454,6 +467,7 @@ export async function applyRequest(state, route, body = {}, ctx) {
         // its practice plan was saved, still gets its original type of preparation.
         const common=await ctx.loadJSON(practiceMaterials(state));
         expect(common.study_id === state.study_id,422);
+        await verifyMainCommon(state,common);
         if (shortened(state)) expect(common.practice.length === 2,422);
         else expect(common.quiz.length === 8 && common.practice.length === (feedback(state)?5:4),422);
         state.questions=shortened(state) ? [] : common.quiz;
@@ -472,17 +486,28 @@ export async function applyRequest(state, route, body = {}, ctx) {
           state.practice.every(t=>t.commit && t.explanation_at && t.advanced_at) &&
           (shortened(state) || state.quiz_index===8));
         const common=await ctx.loadJSON(practiceMaterials(state));
-        const cohort=state.cohort_id==='engineering' ? 'pilot' : state.cohort_id;
+        await verifyMainCommon(state,common);
+        const cohort=state.cohort_id==='engineering' ? (mainDesign(state)?'main':'pilot') : state.cohort_id;
+        if (mainDesign(state) && state.cohort_id==='main' && state.entry_offset!==info.conditionOffset)
+          throw Object.assign(new Error('This recruitment wave is closed.'), {code:'ROSTER_FULL'});
         const count=common.counts[cohort];
         const slot=await ctx.allocateSlot(count);
         expect(Number.isInteger(slot) && slot>=1 && slot<=count,409,'No prepared assignment is available.');
         const material=await ctx.loadJSON('materials/'+cohort+'/'+slot+'.json');
         expect(material.assignment.cohort_id === cohort && material.assignment.allocation_slot===slot &&
-          material.trials.length===(feedback(state)?60:82),422,'The prepared assignment is invalid.');
+          material.trials.length===(mainDesign(state)?50:feedback(state)?60:82),422,'The prepared assignment is invalid.');
+        const materialHash=await hash(material);
+        if(mainDesign(state)) {
+          expect(materialHash===ASSIGNMENT_DIGESTS[slot-1],422,'This assignment belongs to a different release.');
+          expect(material.trials.every((t,i)=>t.T===8 && t.position===i+1 &&
+            t.stage_id===(i<20?'induction':'transfer') && t.stage_total===(i<20?20:30) &&
+            t.trial_stage===(i<20?i+1:i-19) && (i<20 || t.feedback_by_choice.every(v=>v===null))),
+            422,'Unexpected stage order or feedback.');
+        }
         state.material_version=common.material_version;
         state.main=planned(material.trials); state.assignment=material.assignment; state.allocation_slot=slot;
         state.assigned_at=now(); state.assignment_id=uuid();
-        state.assignment_sha256=await hash(material);
+        state.assignment_sha256=materialHash;
         state.materials_manifest_sha256=common.materials_manifest_sha256;
         state.main_allocation_sha256=common.main_allocation_sha256;
         state.allocation_receipt=ctx.allocationReceipt?.() ?? null;

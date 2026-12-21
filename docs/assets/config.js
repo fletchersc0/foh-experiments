@@ -33,7 +33,8 @@ export async function loadStudyInfo(cohort, loadJSON) {
   if (!Object.hasOwn(STUDIES,config.study_id) || config.conditionCount !== STUDIES[config.study_id])
     throw new Error('The configured study or number of allocation slots is invalid.');
   const rehearsal = cohort === 'engineering';
-  const phase = rehearsal ? 'pilot' : cohort;
+  const revised = config.study_id === 'feedback_overhypothesis';
+  const phase = rehearsal ? (revised ? 'main' : 'pilot') : cohort;
   const release = config.cohorts?.[phase];
   if (!release || !copies[phase]) throw new Error('Missing study cohort configuration.');
   const strings = {payment_summary:'', compensation_procedure:''};
@@ -41,6 +42,30 @@ export async function loadStudyInfo(cohort, loadJSON) {
     if (config.cohorts.pilot?.open === true && config.cohorts.main?.open === true)
       throw new Error('Pilot and main collection share an allocation counter. Open only one cohort in site-config.json.');
     if (release.open !== true) throw new Error('This study is not currently open for participation.');
+    if (revised) {
+      if (phase !== 'main' || release.copy_version !== 'feedback-main-50-v1')
+        throw new Error('This version of the study is closed.');
+      if (config.buildVersion !== 'pages-2026-12-21.4' || release.advertised_payment !== 4.5 ||
+          release.payment_currency !== 'GBP' || release.advertised_duration_minutes !== 33)
+        throw new Error('The study terms do not match the current release.');
+      const researchID=requireText(config.experimentID,'experimentID');
+      const restrictedID=requireText(config.linkageExperimentID,'linkageExperimentID');
+      if (researchID === restrictedID)
+        throw new Error('Separate restricted storage must be configured.');
+      const paths = ['completion_redirect_url','no_consent_route','incompatible_device_route']
+        .map(key => checkHTTPS(release[key],key));
+      if (new Set(paths).size !== paths.length ||
+          ['screenout_route','technical_failure_route','withdrawal_route'].some(key => release[key] != null))
+        throw new Error('Check the completion and return settings before opening the study.');
+      if (release.allocationRecovery != null)
+        throw new Error('The counter cannot be overridden in this release.');
+      // The continuation window excludes every slot in the first wave, even on counter wrap.
+      const offset = release.conditionOffset, map = release.slotMap;
+      if (![0,16].includes(offset) || !Array.isArray(map) || map.length !== (offset === 0 ? 16 : 496) ||
+          !map.every((slot,i) => slot === offset+i+1))
+        throw new Error('The study roster is missing or inconsistent.');
+
+    }
     requireText(config.experimentID,'experimentID');
     if (!Number.isInteger(release.conditionOffset) || release.conditionOffset < 0 || release.conditionOffset >= config.conditionCount)
       throw new Error('The configured allocation offset is invalid.');
@@ -84,4 +109,16 @@ export async function loadStudyInfo(cohort, loadJSON) {
     technical_failure_route:rehearsal ? null : release.technical_failure_route || manualReturn,
     withdrawal_route:rehearsal ? null : release.withdrawal_route || manualReturn
   };
+}
+
+// An open tab can outlive a recruitment wave. Check the public switch again
+// before taking a new counter value, without touching any allocation service.
+export async function checkWave(info, loadJSON) {
+  if (info.study_id!=='feedback_overhypothesis' || info.cohort_id!=='main') return;
+  const fresh = await loadStudyInfo('main', loadJSON);
+  const keys=['study_id','buildVersion','experimentID','linkageExperimentID','conditionCount','conditionOffset',
+    'consent_text_version','advertised_payment','advertised_duration_minutes','payment_currency','completion_redirect_url',
+    'no_consent_route','incompatible_device_route'];
+  if (keys.some(key=>fresh[key]!==info[key]))
+    throw Object.assign(new Error('This recruitment wave is closed.'), {code:'ROSTER_FULL'});
 }

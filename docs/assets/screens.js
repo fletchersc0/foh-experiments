@@ -1,9 +1,9 @@
-import {arrowExamples} from './tutorial.js?v=20261215.11';
+import {arrowExamples} from './tutorial.js?v=20261221.4';
 import {el,button} from './response.js';
 export {graphFigure} from './shapes.js';
 
 const schedules = {
-  feedback_overhypothesis: {main: '60 problems in three parts', breaks:'after every ten problems'},
+  feedback_overhypothesis: {main: '50 problems in two parts', breaks:'after problems 10, 20, 30 and 40'},
   causal_proposition: {main: '82 problems', breaks:'after problems 20, 40 and 60'}
 };
 const finalQuestions = [
@@ -59,7 +59,7 @@ export function helpContent() {
 
 export function renderPages(app, cp) {
   const {net} = app, info = net.info, feedback = info.study_id === 'feedback_overhypothesis';
-  const schedule = schedules[info.study_id];
+  const schedule = feedback && info.cohort_id==='pilot' ? {main:'60 problems in three parts',breaks:'after every ten problems'} : schedules[info.study_id];
   const go = (label, handler) => app.next(label,handler);
   const step = (action,extra={}) => app.move('step',{action,from_state:cp.state,...extra});
   const regularContinue = () => go('Continue',() => step('continue'));
@@ -155,7 +155,7 @@ export function renderPages(app, cp) {
       }
       app.heading('Ready for the main problems');
       app.p(`You will complete ${schedule.main}. Each uses a new machine whose connections can differ. You can take a break ${schedule.breaks}.`);
-      if (feedback) app.p('On some problems you will see “Correct” or “Incorrect” after you submit your answer and confidence.');
+      if (feedback) app.p('On some problems you may see “Correct” or “Incorrect” after you submit your answer and confidence.');
       else app.p('During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
       app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
       go('Continue',()=>app.move('assignment',{idempotency_key:net.data.assignmentKey ||= crypto.randomUUID()}));return;
@@ -168,7 +168,7 @@ export function renderPages(app, cp) {
       app.paragraphs(intro.paragraphs);
       if(paused && net.data.breakId!==cp.trial_id) {
         net.data.breakId=cp.trial_id;net.data.breakTime=Date.now();
-        app.record('break_started',{break_id:cp.trial_id,completed_main_trials:n,reason:feedback && [20,50].includes(n)?'stage_boundary':'scheduled'});
+        app.record('break_started',{break_id:cp.trial_id,completed_main_trials:n,reason:feedback && (n===20 || (info.cohort_id==='pilot' && n===50))?'stage_boundary':'scheduled'});
       }
       go(intro.button || 'Continue',()=>{
         if(paused)app.record('break_ended',{break_id:cp.trial_id,elapsed_ms:Math.max(0,Date.now()-net.data.breakTime)});
@@ -180,8 +180,10 @@ export function renderPages(app, cp) {
       const isSuspicion=cp.state==='suspicion';
       app.heading(isSuspicion?'Your experience':'Optional questions');
       let questions;
-      if(isSuspicion)questions=[{id:'suspicion',prompt:'Did you notice anything unusual about the feedback? Please describe it.'}];
-      else if (feedback && ['pilot','engineering'].includes(info.cohort_id))
+      if(isSuspicion)questions=[{id:'suspicion',prompt:info.cohort_id==='pilot' ?
+        'Did you notice anything unusual about the feedback? Please describe it.' :
+        'Did you notice anything unusual about the task or any feedback you received? Please describe it.'}];
+      else if (feedback && !cp.questions?.length)
         questions=finalQuestions.filter(q=>q.id==='technical_difficulties');
       else questions=feedback ? (cp.questions || []) : finalQuestions;
       app.p(questions.length?'You can leave any question blank.':'You may continue to your completion receipt.');
@@ -222,6 +224,11 @@ export function renderPages(app, cp) {
         app.main.append(el('a','Return to Prolific',{class:'button',href:cp.completion_route,rel:'noreferrer'}));
         return;
       }
+      if(info.previewSlot) {
+        app.heading(done && cp.reason==='completed'?'Preview complete':'Preview ended');
+        app.p('This local preview has ended. No responses were uploaded.');
+        return;
+      }
       app.heading(done && cp.reason==='completed'?'Participation complete':'Session ended');
       app.paragraphs(cp.intro?.paragraphs || cp.message || (done && cp.reason==='completed'?'Thank you. Your responses have been saved. Follow the instructions below to complete your participation.':'Thank you for your time. This session has ended.'));
       if(cp.debrief){
@@ -231,11 +238,16 @@ export function renderPages(app, cp) {
       if(cp.withdrawal_code)app.p('Your withdrawal code: '+cp.withdrawal_code);
       if(cp.completion_code)app.p('Your completion code: '+cp.completion_code);
       if(cp.completion_receipt)app.p('Receipt: '+cp.completion_receipt);
-      if(info.compensation_procedure)app.paragraphs(info.compensation_procedure);
-      const route=cp.completion_route || (done?info.completion_redirect_url:info.screenout_route);
+      const completed=done && cp.reason==='completed';
+      if(!completed && info.cohort_id==='main' && info.study_id==='feedback_overhypothesis'){
+        app.p('Please return your submission on Prolific and message the research team there about partial payment for your time.');
+        return;
+      }
+      if(completed && info.compensation_procedure)app.paragraphs(info.compensation_procedure);
+      const route=cp.completion_route || (completed?info.completion_redirect_url:info.screenout_route);
       if(typeof route==='string'){
         let url; try {url=new URL(route);} catch {app.p(route);}
-        if(url?.protocol==='https:')app.main.append(el('a',done?'Complete participation':'Return to study platform',{class:'button',href:url.href,rel:'noreferrer'}));
+        if(url?.protocol==='https:')app.main.append(el('a',completed?'Complete participation':'Return to study platform',{class:'button',href:url.href,rel:'noreferrer'}));
       }
       return;
     }
