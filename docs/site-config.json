@@ -39,7 +39,7 @@
       "incompatible_device_route": null
     },
     "main": {
-      "open": false,
+      "open": true,
       "copy_version": "feedback-main-50-v1",
       "conditionOffset": 0,
       "advertised_duration_minutes": 33,
