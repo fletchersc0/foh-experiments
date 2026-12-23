@@ -2,13 +2,13 @@
 // The transport durably commits the state and any delivery deltas together.
 const SHORT_PREPARATION = 'guided-independent-v1';
 const shortened = state => state.preparation_protocol === SHORT_PREPARATION;
-import {COMMON_DIGEST,ASSIGNMENT_DIGESTS} from './roster.js?v=206067500c88';
+import {COMMON_DIGEST,ASSIGNMENT_DIGESTS} from './roster.js?v=cb23d5fcc28b';
 const CURRENT_PRACTICE_VERSION = '1.8.0';
 const mainDesign = state => feedback(state) && state.cohort_id !== 'pilot';
 const preparationVersion = state => mainDesign(state) ? CURRENT_PRACTICE_VERSION : '1.7.4';
 async function verifyMainCommon(state,common) {
   if (!mainDesign(state)) return;
-  expect(common.material_version === CURRENT_PRACTICE_VERSION && common.counts?.main === 546 &&
+  expect(common.material_version === CURRENT_PRACTICE_VERSION && common.counts?.main === 551 &&
     await hash(common) === COMMON_DIGEST,422,'The study materials have changed. Please reload the study.');
 }
 function rowIntervalMs(state) {

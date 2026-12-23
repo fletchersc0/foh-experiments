@@ -1,8 +1,8 @@
-import {circleComparison} from './circle-comparison.js?v=206067500c88';
+import {circleComparison} from './circle-comparison.js?v=cb23d5fcc28b';
 import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
-import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=206067500c88';
-import {observationDisplay} from './observation.js?v=206067500c88';
+import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=cb23d5fcc28b';
+import {observationDisplay} from './observation.js?v=cb23d5fcc28b';
 
 export const trialStates = new Set(['ready','evidence','query_response','post_response','practice_explanation']);
 

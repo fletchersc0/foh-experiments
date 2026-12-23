@@ -1,9 +1,9 @@
 import {invitation} from './guard.js';
 import {participantHash} from './entry.js';
 import {el,button} from './response.js';
-import {renderPages,helpContent} from './screens.js?v=206067500c88';
-import {Session,studyInfo} from './transport.js?v=206067500c88';
-import {TrialScreen,trialStates} from './trials.js?v=206067500c88';
+import {renderPages,helpContent} from './screens.js?v=cb23d5fcc28b';
+import {Session,studyInfo} from './transport.js?v=cb23d5fcc28b';
+import {TrialScreen,trialStates} from './trials.js?v=cb23d5fcc28b';
 
 class Cancelled extends Error {}
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));

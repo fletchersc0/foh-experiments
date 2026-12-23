@@ -45,7 +45,7 @@ export async function loadStudyInfo(cohort, loadJSON) {
     if (revised) {
       if (phase !== 'main' || release.copy_version !== 'feedback-main-50-v1')
         throw new Error('This version of the study is closed.');
-      if (config.buildVersion !== 'feedback-supplement-206067500c88' || release.advertised_payment !== 4.5 ||
+      if (config.buildVersion !== 'feedback-supplement-cb23d5fcc28b' || release.advertised_payment !== 4.5 ||
           release.payment_currency !== 'GBP' || release.advertised_duration_minutes !== 33)
         throw new Error('The study terms do not match the current release.');
       const researchID=requireText(config.experimentID,'experimentID');
@@ -63,7 +63,7 @@ export async function loadStudyInfo(cohort, loadJSON) {
           !/^[0-9a-f]{24}$/i.test(config.prolificStudyID || ''))
         throw new Error('The supplemental wave is closed.');
       if (release.conditionOffset !== 0 || !Array.isArray(release.slotMap) ||
-          release.slotMap.length !== 34 || !release.slotMap.every((x,i)=>x===513+i))
+          release.slotMap.length !== 39 || !release.slotMap.every((x,i)=>x===513+i))
         throw new Error('Unexpected supplemental roster.');
     }
     requireText(config.experimentID,'experimentID');

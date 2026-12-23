@@ -1,4 +1,4 @@
-import {arrowExamples} from './tutorial.js?v=206067500c88';
+import {arrowExamples} from './tutorial.js?v=cb23d5fcc28b';
 import {el,button} from './response.js';
 export {graphFigure} from './shapes.js';
 

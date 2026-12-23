@@ -1,6 +1,6 @@
 import {shapeIcon} from './shapes.js';
 import {button, el} from './response.js';
-import {observationDisplay} from './observation.js?v=206067500c88';
+import {observationDisplay} from './observation.js?v=cb23d5fcc28b';
 
 // Older rehearsals retain their original practice materials. Guide only the
 // worked example whose sequence and comparison the tutorial actually describes.
